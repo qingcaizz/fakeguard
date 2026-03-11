@@ -43,10 +43,6 @@
       display: flex;
     }
 
-    ::-webkit-scrollbar { width: 3px; height: 3px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(255,69,96,0.2); border-radius: 2px; }
-
     /* ===== SIDEBAR ===== */
     .sidebar {
       width: var(--nav-w);
@@ -1342,11 +1338,39 @@
 
     /* Animations */
     @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(10px); }
+      from { opacity: 0; transform: translateY(12px); }
       to   { opacity: 1; transform: translateY(0); }
     }
 
-    .view.active > * { animation: fadeUp 0.3s ease both; }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    .view.active { animation: fadeIn 0.35s ease both; }
+
+    .view.active > * { animation: fadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .view.active > *:nth-child(1) { animation-delay: 0.05s; }
+    .view.active > *:nth-child(2) { animation-delay: 0.1s; }
+    .view.active > *:nth-child(3) { animation-delay: 0.15s; }
+    .view.active > *:nth-child(4) { animation-delay: 0.2s; }
+    .view.active > *:nth-child(5) { animation-delay: 0.25s; }
+
+    /* Card entrance animation */
+    .post-card, .pub-card, .risk-mini, .metric-card, .accordion-item {
+      animation: scaleIn 0.3s ease both;
+    }
+
+    /* Smooth scrollbar for webkit */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,69,96,0.2); border-radius: 2px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,69,96,0.35); }
   </style>
 </head>
 <body>
@@ -2247,19 +2271,17 @@
       item.classList.toggle('open');
     }
 
-    // Drop zone
-    document.getElementById('drop-zone').addEventListener('click', () => {
-      document.getElementById('file-input').click();
-    });
-
     function handleDrop(e) {
       e.preventDefault();
-      document.getElementById('drop-zone').classList.remove('drag-over');
-      // Simulate file upload
+      e.currentTarget.classList.remove('drag-over');
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        handleFileSelect(files);
+      }
     }
 
     function handleFileSelect(files) {
-      // Simulate
+      console.log('Selected files:', files);
     }
   </script>
 
