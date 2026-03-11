@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>首页 — 课题组工具集平台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@300;400;500&family=Noto+Serif+SC:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #060c18;
+      --bg2:      #0a1120;
+      --bg3:      #0d1528;
+      --surface:  rgba(255,255,255,0.03);
+      --border:   rgba(255,255,255,0.06);
+      --border2:  rgba(255,255,255,0.1);
+      --text:     #dde6f5;
+      --text-dim: #5a6a8a;
+      --text-mid: #8a9ab8;
+      --accent:   #4a9eff;
+      --red:      #ff4560;
+      --red-dim:  rgba(255,69,96,0.12);
+      --blue:     #4a9eff;
+      --blue-dim: rgba(74,158,255,0.12);
+      --gold:     #ffb300;
+      --gold-dim: rgba(255,179,0,0.12);
+      --green:    #22c55e;
+      --mono:     'IBM Plex Mono', monospace;
+      --serif:    'Noto Serif SC', serif;
+      --display:  'Playfair Display', serif;
+      --nav-w:    220px;
+    }
+
+    html, body { height: 100%; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* ——— Scrollbar ——— */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(74,158,255,0.15); border-radius: 2px; }
+
+    /* ——— Sidebar ——— */
+    .sidebar {
+      width: var(--nav-w);
+      min-height: 100vh;
+      background: var(--bg2);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 10;
+    }
+
+    .sidebar-brand {
+      padding: 28px 20px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .logo-icon {
+      width: 28px; height: 28px;
+      border: 1px solid var(--accent);
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--accent);
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .logo-icon::before {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      background: var(--accent);
+      opacity: 0.15;
+      border-radius: 1px;
+    }
+
+    .logo-text {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text);
+      letter-spacing: 0.02em;
+      line-height: 1.4;
+    }
+
+    .logo-sub {
+      font-size: 9px;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+      margin-top: 4px;
+    }
+
+    /* ——— Nav ——— */
+    .nav-section {
+      padding: 16px 12px 8px;
+    }
+
+    .nav-section-label {
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      padding: 0 8px;
+      margin-bottom: 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 2px;
+      cursor: pointer;
+      font-size: 11.5px;
+      color: var(--text-mid);
+      transition: background 0.15s, color 0.15s;
+      text-decoration: none;
+      position: relative;
+      margin-bottom: 1px;
+      letter-spacing: 0.02em;
+    }
+
+    .nav-item:hover {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .nav-item.active {
+      background: rgba(74,158,255,0.1);
+      color: var(--accent);
+    }
+
+    .nav-item.active::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 20%; bottom: 20%;
+      width: 2px;
+      background: var(--accent);
+      border-radius: 0 1px 1px 0;
+    }
+
+    .nav-icon {
+      width: 16px; height: 16px;
+      flex-shrink: 0;
+      opacity: 0.7;
+    }
+
+    .nav-item.active .nav-icon { opacity: 1; }
+
+    .nav-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .nav-dot.red  { background: var(--red);  box-shadow: 0 0 5px var(--red); }
+    .nav-dot.blue { background: var(--blue); box-shadow: 0 0 5px var(--blue); }
+    .nav-dot.gold { background: var(--gold); box-shadow: 0 0 5px var(--gold); }
+
+    .nav-badge {
+      margin-left: auto;
+      font-size: 9px;
+      background: rgba(74,158,255,0.15);
+      color: var(--accent);
+      padding: 2px 6px;
+      border-radius: 10px;
+      letter-spacing: 0.05em;
+    }
+
+    .nav-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 8px 12px;
+    }
+
+    /* ——— Sidebar bottom ——— */
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 16px 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .user-info:hover { background: var(--surface); }
+
+    .user-avatar {
+      width: 28px; height: 28px;
+      background: linear-gradient(135deg, var(--accent), #8b5cf6);
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 500;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .user-meta { flex: 1; min-width: 0; }
+    .user-name {
+      font-size: 11px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .user-role {
+      font-size: 9px;
+      color: var(--text-dim);
+      letter-spacing: 0.08em;
+      margin-top: 2px;
+    }
+
+    /* ——— Main content ——— */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ——— Topbar ——— */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      height: 56px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .topbar-sep { color: var(--text-dim); opacity: 0.3; }
+
+    .topbar-page {
+      color: var(--text);
+      font-size: 12px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .topbar-time {
+      font-size: 11px;
+      color: var(--text-dim);
+      letter-spacing: 0.05em;
+    }
+
+    .topbar-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      color: #22c55e;
+    }
+
+    .status-dot {
+      width: 6px; height: 6px;
+      background: #22c55e;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #22c55e;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 8px #22c55e; }
+      50% { opacity: 0.6; box-shadow: 0 0 3px #22c55e; }
+    }
+
+    /* ——— Page content ——— */
+    .content {
+      flex: 1;
+      padding: 36px 32px 48px;
+      max-width: 1200px;
+      width: 100%;
+    }
+
+    /* ——— Page header ——— */
+    .page-header {
+      margin-bottom: 40px;
+      animation: fadeIn 0.5s ease both;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-eyebrow {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .page-title {
+      font-family: var(--display);
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .page-desc {
+      font-family: var(--serif);
+      font-size: 13px;
+      color: var(--text-dim);
+      margin-top: 10px;
+      font-weight: 300;
+      line-height: 1.7;
+    }
+
+    /* ——— Stats row ——— */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 32px;
+      animation: fadeIn 0.5s 0.1s ease both;
+    }
+
+    .stat-card {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 18px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: var(--border2);
+    }
+
+    .stat-label {
+      font-size: 9px;
+      letter-spacing: 0.15em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 300;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .stat-value span {
+      font-size: 13px;
+      color: var(--text-dim);
+      font-weight: 400;
+      margin-left: 4px;
+    }
+
+    .stat-change {
+      font-size: 10px;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stat-change.up   { color: var(--green); }
+    .stat-change.down { color: var(--red); }
+    .stat-change.neu  { color: var(--text-dim); }
+
+    /* ——— Module cards ——— */
+    .section-label {
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 40px;
+      animation: fadeIn 0.5s 0.2s ease both;
+    }
+
+    .module-card {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 28px 24px 24px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .module-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .module-card.red:hover  {
+      border-color: rgba(255,69,96,0.3);
+      box-shadow: 0 8px 32px rgba(255,69,96,0.08), 0 0 0 1px rgba(255,69,96,0.05);
+    }
+    .module-card.blue:hover {
+      border-color: rgba(74,158,255,0.3);
+      box-shadow: 0 8px 32px rgba(74,158,255,0.08), 0 0 0 1px rgba(74,158,255,0.05);
+    }
+    .module-card.gold:hover {
+      border-color: rgba(255,179,0,0.3);
+      box-shadow: 0 8px 32px rgba(255,179,0,0.08), 0 0 0 1px rgba(255,179,0,0.05);
+    }
+
+    /* Top accent line */
+    .module-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+    }
+
+    .module-card.red::before  { background: var(--red); }
+    .module-card.blue::before { background: var(--blue); }
+    .module-card.gold::before { background: var(--gold); }
+
+    /* Corner decoration */
+    .module-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; right: 0;
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      filter: blur(40px);
+      opacity: 0.2;
+      pointer-events: none;
+    }
+
+    .module-card.red::after  { background: var(--red); }
+    .module-card.blue::after { background: var(--blue); }
+    .module-card.gold::after { background: var(--gold); }
+
+    .card-module-badge {
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 1px;
+      display: inline-block;
+      margin-bottom: 20px;
+      font-weight: 500;
+    }
+
+    .module-card.red  .card-module-badge { background: var(--red-dim);  color: var(--red);  border: 1px solid rgba(255,69,96,0.2); }
+    .module-card.blue .card-module-badge { background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(74,158,255,0.2); }
+    .module-card.gold .card-module-badge { background: var(--gold-dim); color: var(--gold); border: 1px solid rgba(255,179,0,0.2); }
+
+    .card-title {
+      font-family: var(--display);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+
+    .card-subtitle {
+      font-family: var(--serif);
+      font-size: 12px;
+      color: var(--text-dim);
+      line-height: 1.6;
+      margin-bottom: 20px;
+      font-weight: 300;
+    }
+
+    .card-models {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 24px;
+    }
+
+    .model-chip {
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      padding: 3px 8px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 1px;
+      color: var(--text-dim);
+    }
+
+    .card-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 24px;
+      padding: 16px;
+      background: rgba(0,0,0,0.2);
+      border: 1px solid var(--border);
+      border-radius: 1px;
+    }
+
+    .card-stat { }
+    .card-stat-label {
+      font-size: 9px;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+      margin-bottom: 4px;
+    }
+    .card-stat-val {
+      font-size: 16px;
+      font-weight: 300;
+      letter-spacing: -0.01em;
+    }
+
+    .module-card.red  .card-stat-val { color: var(--red); }
+    .module-card.blue .card-stat-val { color: var(--blue); }
+    .module-card.gold .card-stat-val { color: var(--gold); }
+
+    .card-enter-btn {
+      margin-top: auto;
+      padding: 10px 16px;
+      border: 1px solid;
+      background: transparent;
+      border-radius: 1px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.2s;
+    }
+
+    .module-card.red  .card-enter-btn { border-color: rgba(255,69,96,0.3);  color: var(--red); }
+    .module-card.blue .card-enter-btn { border-color: rgba(74,158,255,0.3); color: var(--blue); }
+    .module-card.gold .card-enter-btn { border-color: rgba(255,179,0,0.3);  color: var(--gold); }
+
+    .module-card.red:hover  .card-enter-btn { background: var(--red-dim); }
+    .module-card.blue:hover .card-enter-btn { background: var(--blue-dim); }
+    .module-card.gold:hover .card-enter-btn { background: var(--gold-dim); }
+
+    .btn-arrow { font-size: 14px; transition: transform 0.2s; }
+    .module-card:hover .btn-arrow { transform: translateX(4px); }
+
+    /* ——— Recent tasks ——— */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 16px;
+      animation: fadeIn 0.5s 0.3s ease both;
+    }
+
+    .panel {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+      font-size: 11px;
+      color: var(--text);
+      letter-spacing: 0.05em;
+      font-weight: 500;
+    }
+
+    .panel-action {
+      font-size: 10px;
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: color 0.15s;
+      text-decoration: none;
+    }
+    .panel-action:hover { color: var(--accent); }
+
+    /* ——— Task list ——— */
+    .task-list { }
+
+    .task-item {
+      display: grid;
+      grid-template-columns: auto 1fr auto auto;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+      cursor: pointer;
+    }
+
+    .task-item:last-child { border-bottom: none; }
+    .task-item:hover { background: var(--surface); }
+
+    .task-module-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .task-module-dot.red  { background: var(--red); }
+    .task-module-dot.blue { background: var(--blue); }
+    .task-module-dot.gold { background: var(--gold); }
+
+    .task-info { min-width: 0; }
+    .task-name {
+      font-size: 11.5px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 3px;
+    }
+    .task-meta {
+      font-size: 9.5px;
+      color: var(--text-dim);
+      letter-spacing: 0.05em;
+    }
+
+    .task-status {
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      padding: 3px 8px;
+      border-radius: 1px;
+      white-space: nowrap;
+      text-transform: uppercase;
+    }
+
+    .task-status.done     { background: rgba(34,197,94,0.1);  color: #22c55e; border: 1px solid rgba(34,197,94,0.2); }
+    .task-status.running  { background: rgba(74,158,255,0.1); color: var(--accent); border: 1px solid rgba(74,158,255,0.2); }
+    .task-status.pending  { background: rgba(90,106,138,0.1); color: var(--text-dim); border: 1px solid var(--border); }
+    .task-status.error    { background: var(--red-dim); color: var(--red); border: 1px solid rgba(255,69,96,0.2); }
+
+    .task-time {
+      font-size: 9.5px;
+      color: var(--text-dim);
+      white-space: nowrap;
+    }
+
+    /* ——— System info panel ——— */
+    .sys-grid {
+      padding: 16px 20px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .sys-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sys-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sys-item-label {
+      font-size: 10px;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+    }
+
+    .sys-item-val {
+      font-size: 10px;
+      color: var(--text);
+    }
+
+    .sys-bar {
+      height: 3px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .sys-bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 1s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .sys-bar-fill.green  { background: #22c55e; }
+    .sys-bar-fill.yellow { background: #eab308; }
+    .sys-bar-fill.accent { background: var(--accent); }
+
+    .sys-divider {
+      height: 1px;
+      background: var(--border);
+    }
+
+    .sys-api-status {
+      padding: 0 20px 16px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .api-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 10px;
+    }
+
+    .api-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .api-dot.ok   { background: #22c55e; box-shadow: 0 0 4px #22c55e; }
+    .api-dot.warn { background: #eab308; box-shadow: 0 0 4px #eab308; }
+    .api-dot.err  { background: var(--red); box-shadow: 0 0 4px var(--red); }
+
+    .api-name { color: var(--text-mid); flex: 1; }
+    .api-latency { color: var(--text-dim); }
+
+    /* Animations */
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    /* Running task pulse */
+    .task-status.running {
+      animation: none;
+    }
+
+    .running-dot {
+      display: inline-block;
+      width: 5px; height: 5px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse-dot 1.2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ——— Sidebar ——— -->
+  <nav class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo">
+        <div class="logo-icon">∑</div>
+        <div>
+          <div class="logo-text">课题组工具集</div>
+        </div>
+      </div>
+      <div class="logo-sub">NJAudit · InfoSec Lab · v0.1</div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">平台</div>
+      <a href="#" class="nav-item active">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2">
+          <rect x="1" y="1" width="6" height="6" rx="0.5"/>
+          <rect x="9" y="1" width="6" height="6" rx="0.5"/>
+          <rect x="1" y="9" width="6" height="6" rx="0.5"/>
+          <rect x="9" y="9" width="6" height="6" rx="0.5"/>
+        </svg>
+        仪表盘
+      </a>
+      <a href="#" class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2">
+          <circle cx="8" cy="5" r="3"/>
+          <path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/>
+        </svg>
+        用户中心
+      </a>
+    </div>
+
+    <div class="nav-divider"></div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">检测模块</div>
+      <a href="#" class="nav-item">
+        <div class="nav-dot red"></div>
+        谣言早期检测
+        <span class="nav-badge">A</span>
+      </a>
+      <a href="#" class="nav-item">
+        <div class="nav-dot blue"></div>
+        虚假新闻检测
+        <span class="nav-badge">B</span>
+      </a>
+      <a href="#" class="nav-item">
+        <div class="nav-dot gold"></div>
+        财务舞弊识别
+        <span class="nav-badge">C</span>
+      </a>
+    </div>
+
+    <div class="nav-divider"></div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">系统</div>
+      <a href="#" class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2">
+          <path d="M8 1v2M8 13v2M1 8h2M13 8h2"/>
+          <circle cx="8" cy="8" r="3"/>
+        </svg>
+        任务中心
+      </a>
+      <a href="login.html" class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2">
+          <path d="M10 2h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-3"/>
+          <path d="M7 11l3-3-3-3M2 8h8"/>
+        </svg>
+        退出登录
+      </a>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar">A</div>
+        <div class="user-meta">
+          <div class="user-name">admin</div>
+          <div class="user-role">管理员 · ADMIN</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ——— Main ——— -->
+  <main class="main">
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <span>课题组工具集</span>
+        <span class="topbar-sep">/</span>
+        <span class="topbar-page">仪表盘</span>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-status">
+          <div class="status-dot"></div>
+          所有系统正常
+        </div>
+        <div class="topbar-time" id="clock">--:--:--</div>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+      <!-- Page header -->
+      <div class="page-header">
+        <div class="page-eyebrow">Overview · 总览</div>
+        <h1 class="page-title">信息安全检测平台</h1>
+        <p class="page-desc">三大核心检测模块集成工作台 — 谣言检测 · 虚假新闻 · 财务舞弊</p>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">总检测次数</div>
+          <div class="stat-value">2,847<span>次</span></div>
+          <div class="stat-change up">↑ 12.4% 较上月</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">今日任务</div>
+          <div class="stat-value">38<span>个</span></div>
+          <div class="stat-change up">↑ 5 较昨日</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">LLM 调用次数</div>
+          <div class="stat-value">156<span>次</span></div>
+          <div class="stat-change neu">— 本周累计</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">平均响应时间</div>
+          <div class="stat-value">1.2<span>s</span></div>
+          <div class="stat-change down">↓ 0.3s 较昨日</div>
+        </div>
+      </div>
+
+      <!-- Module cards -->
+      <div class="section-label">检测模块</div>
+      <div class="modules-grid">
+
+        <!-- Module A -->
+        <div class="module-card red" onclick="window.location.href='../tools/rumor/index.html'">
+          <span class="card-module-badge">模块 A</span>
+          <h2 class="card-title">谣言早期<br>检测与分析</h2>
+          <p class="card-subtitle">基于异构传播图神经网络的<br>社交媒体谣言早期识别系统</p>
+          <div class="card-models">
+            <span class="model-chip">HeGAN</span>
+            <span class="model-chip">GraphSAGE</span>
+            <span class="model-chip">H-GAT</span>
+            <span class="model-chip">BERT</span>
+            <span class="model-chip">GLM-4.5</span>
+          </div>
+          <div class="card-stats">
+            <div class="card-stat">
+              <div class="card-stat-label">今日检测</div>
+              <div class="card-stat-val">124</div>
+            </div>
+            <div class="card-stat">
+              <div class="card-stat-label">识别率</div>
+              <div class="card-stat-val">91.3%</div>
+            </div>
+          </div>
+          <button class="card-enter-btn">
+            进入工作台
+            <span class="btn-arrow">→</span>
+          </button>
+        </div>
+
+        <!-- Module B -->
+        <div class="module-card blue" onclick="window.location.href='../tools/fakenews/index.html'">
+          <span class="card-module-badge">模块 B</span>
+          <h2 class="card-title">多模态虚假<br>新闻检测</h2>
+          <p class="card-subtitle">融合文本与图像的跨模态<br>虚假新闻识别与溯源系统</p>
+          <div class="card-models">
+            <span class="model-chip">MCL-MFND</span>
+            <span class="model-chip">BERT-768</span>
+            <span class="model-chip">ViT-768</span>
+            <span class="model-chip">TAR-ML</span>
+          </div>
+          <div class="card-stats">
+            <div class="card-stat">
+              <div class="card-stat-label">今日检测</div>
+              <div class="card-stat-val">87</div>
+            </div>
+            <div class="card-stat">
+              <div class="card-stat-label">准确率</div>
+              <div class="card-stat-val">88.7%</div>
+            </div>
+          </div>
+          <button class="card-enter-btn">
+            进入工作台
+            <span class="btn-arrow">→</span>
+          </button>
+        </div>
+
+        <!-- Module C -->
+        <div class="module-card gold" onclick="window.location.href='../tools/fraud/index.html'">
+          <span class="card-module-badge">模块 C</span>
+          <h2 class="card-title">财务舞弊<br>识别系统</h2>
+          <p class="card-subtitle">基于双层注意力机制的上市公司<br>财务报告舞弊智能识别平台</p>
+          <div class="card-models">
+            <span class="model-chip">DAMF</span>
+            <span class="model-chip">GLM4-9B</span>
+            <span class="model-chip">BERT</span>
+            <span class="model-chip">LLM-CoT</span>
+          </div>
+          <div class="card-stats">
+            <div class="card-stat">
+              <div class="card-stat-label">今日财报</div>
+              <div class="card-stat-val">23</div>
+            </div>
+            <div class="card-stat">
+              <div class="card-stat-label">风险识别</div>
+              <div class="card-stat-val">4 件</div>
+            </div>
+          </div>
+          <button class="card-enter-btn">
+            进入工作台
+            <span class="btn-arrow">→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom: tasks + system -->
+      <div class="section-label">近期任务 & 系统状态</div>
+      <div class="bottom-grid">
+
+        <!-- Recent tasks -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">最近任务</div>
+            <a href="#" class="panel-action">查看全部 →</a>
+          </div>
+          <div class="task-list">
+            <div class="task-item">
+              <div class="task-module-dot blue"></div>
+              <div class="task-info">
+                <div class="task-name">虚假新闻批量检测 · Batch #2024</div>
+                <div class="task-meta">模块 B · MCL-MFND · 32 条记录</div>
+              </div>
+              <div class="task-status running"><span class="running-dot"></span> 运行中</div>
+              <div class="task-time">2m ago</div>
+            </div>
+            <div class="task-item">
+              <div class="task-module-dot red"></div>
+              <div class="task-info">
+                <div class="task-name">谣言 LLM 六维分析 · post_id:3f2a</div>
+                <div class="task-meta">模块 A · GLM-4.5 · Real 调用</div>
+              </div>
+              <div class="task-status done">完成</div>
+              <div class="task-time">8m ago</div>
+            </div>
+            <div class="task-item">
+              <div class="task-module-dot gold"></div>
+              <div class="task-info">
+                <div class="task-name">贵州茅台 2023 财报舞弊判别</div>
+                <div class="task-meta">模块 C · DAMF + LLM-CoT 双路径</div>
+              </div>
+              <div class="task-status done">完成</div>
+              <div class="task-time">25m ago</div>
+            </div>
+            <div class="task-item">
+              <div class="task-module-dot red"></div>
+              <div class="task-info">
+                <div class="task-name">谣言传播图预测 · post_id:7c1b</div>
+                <div class="task-meta">模块 A · HeGAN · Mock</div>
+              </div>
+              <div class="task-status done">完成</div>
+              <div class="task-time">1h ago</div>
+            </div>
+            <div class="task-item">
+              <div class="task-module-dot gold"></div>
+              <div class="task-info">
+                <div class="task-name">章节文本抽取 · report_id:a8f0</div>
+                <div class="task-meta">模块 C · PDF 解析 · 异步任务</div>
+              </div>
+              <div class="task-status error">失败</div>
+              <div class="task-time">2h ago</div>
+            </div>
+            <div class="task-item">
+              <div class="task-module-dot blue"></div>
+              <div class="task-info">
+                <div class="task-name">多模态检测 · news_id:c3d4</div>
+                <div class="task-meta">模块 B · 图文联合 · Mock</div>
+              </div>
+              <div class="task-status done">完成</div>
+              <div class="task-time">3h ago</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- System status -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">系统状态</div>
+          </div>
+          <div class="sys-grid">
+            <div class="sys-item">
+              <div class="sys-item-head">
+                <span class="sys-item-label">CPU 使用率</span>
+                <span class="sys-item-val">24%</span>
+              </div>
+              <div class="sys-bar">
+                <div class="sys-bar-fill green" style="width: 24%"></div>
+              </div>
+            </div>
+            <div class="sys-item">
+              <div class="sys-item-head">
+                <span class="sys-item-label">内存占用</span>
+                <span class="sys-item-val">61%</span>
+              </div>
+              <div class="sys-bar">
+                <div class="sys-bar-fill yellow" style="width: 61%"></div>
+              </div>
+            </div>
+            <div class="sys-item">
+              <div class="sys-item-head">
+                <span class="sys-item-label">LLM 配额使用</span>
+                <span class="sys-item-val">31%</span>
+              </div>
+              <div class="sys-bar">
+                <div class="sys-bar-fill accent" style="width: 31%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="sys-divider"></div>
+          <div class="sys-api-status">
+            <div style="font-size:9px;letter-spacing:.15em;color:var(--text-dim);text-transform:uppercase;padding:10px 0 6px;">API 连接状态</div>
+            <div class="api-row">
+              <div class="api-dot ok"></div>
+              <span class="api-name">GLM-4.5 (谣言模块)</span>
+              <span class="api-latency">128ms</span>
+            </div>
+            <div class="api-row">
+              <div class="api-dot ok"></div>
+              <span class="api-name">GLM4-9B (财务模块)</span>
+              <span class="api-latency">245ms</span>
+            </div>
+            <div class="api-row">
+              <div class="api-dot warn"></div>
+              <span class="api-name">MongoDB (谣言)</span>
+              <span class="api-latency">89ms</span>
+            </div>
+            <div class="api-row">
+              <div class="api-dot ok"></div>
+              <span class="api-name">MongoDB (虚假新闻)</span>
+              <span class="api-latency">45ms</span>
+            </div>
+            <div class="api-row">
+              <div class="api-dot ok"></div>
+              <span class="api-name">GridFS (财务舞弊)</span>
+              <span class="api-latency">67ms</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Clock
+    function updateClock() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      document.getElementById('clock').textContent =
+        `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // Animate sys bars on load
+    window.addEventListener('load', () => {
+      document.querySelectorAll('.sys-bar-fill').forEach(el => {
+        const w = el.style.width;
+        el.style.width = '0';
+        setTimeout(() => { el.style.width = w; }, 300);
+      });
+    });
+
+    // Stats counter animation
+    function animateCount(el, target) {
+      let start = 0;
+      const duration = 1200;
+      const startTime = performance.now();
+      const isDecimal = target % 1 !== 0;
+      function update(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const ease = 1 - Math.pow(1 - progress, 3);
+        const current = start + (target - start) * ease;
+        el.textContent = isDecimal ? current.toFixed(1) : Math.round(current).toLocaleString();
+        if (progress < 1) requestAnimationFrame(update);
+      }
+      requestAnimationFrame(update);
+    }
+
+    // Observe and animate stat values
+    const statValues = document.querySelectorAll('.stat-value');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const el = entry.target;
+          const text = el.childNodes[0].textContent.replace(/,/g, '');
+          const num = parseFloat(text);
+          if (!isNaN(num)) animateCount(el.childNodes[0], num);
+          observer.unobserve(el);
+        }
+      });
+    });
+    statValues.forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>

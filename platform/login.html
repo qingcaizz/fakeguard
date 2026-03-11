@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登录 — 课题组工具集平台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=IBM+Plex+Mono:wght@300;400;500&family=Noto+Serif+SC:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #060c18;
+      --bg2: #0d1528;
+      --surface: rgba(255,255,255,0.035);
+      --border: rgba(255,255,255,0.07);
+      --border-active: rgba(100,180,255,0.35);
+      --text: #e8eef8;
+      --text-dim: #6a7a9a;
+      --text-muted: #3a4a6a;
+      --accent: #4a9eff;
+      --accent-glow: rgba(74,158,255,0.2);
+      --red: #ff4560;
+      --gold: #ffb300;
+      --mono: 'IBM Plex Mono', monospace;
+      --serif: 'Noto Serif SC', serif;
+      --display: 'Playfair Display', serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ——— Canvas background ——— */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      opacity: 0.55;
+    }
+
+    /* ——— Ambient glow ——— */
+    .glow-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .glow-orb.a {
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(74,158,255,0.12) 0%, transparent 70%);
+      top: -150px; left: -150px;
+    }
+    .glow-orb.b {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(255,69,96,0.08) 0%, transparent 70%);
+      bottom: -100px; right: 100px;
+    }
+
+    /* ——— Main layout ——— */
+    .login-wrap {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: min(900px, 95vw);
+      min-height: 540px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+      background: var(--bg2);
+      box-shadow: 0 0 0 1px rgba(74,158,255,0.05), 0 40px 120px rgba(0,0,0,0.6);
+      animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ——— Left panel ——— */
+    .left-panel {
+      background: linear-gradient(160deg, #0a1628 0%, #060c18 100%);
+      padding: 56px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .left-panel::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-image:
+        linear-gradient(rgba(74,158,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(74,158,255,0.03) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    .brand {
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--accent);
+      border: 1px solid rgba(74,158,255,0.2);
+      padding: 5px 12px;
+      border-radius: 1px;
+      margin-bottom: 28px;
+      text-transform: uppercase;
+    }
+
+    .brand-badge::before {
+      content: '';
+      width: 6px; height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .brand-title {
+      font-family: var(--display);
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    .brand-sub {
+      font-family: var(--serif);
+      font-size: 13px;
+      color: var(--text-dim);
+      line-height: 1.7;
+      font-weight: 300;
+    }
+
+    .modules-list {
+      position: relative;
+      z-index: 1;
+    }
+
+    .module-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .module-item:last-child { border-bottom: none; }
+
+    .module-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .module-dot.red  { background: var(--red);  box-shadow: 0 0 8px var(--red); }
+    .module-dot.blue { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+    .module-dot.gold { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+
+    .module-info { flex: 1; }
+    .module-name {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text);
+      letter-spacing: 0.03em;
+    }
+    .module-desc {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      letter-spacing: 0.02em;
+    }
+
+    .module-tag {
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      padding: 2px 7px;
+      border-radius: 1px;
+      text-transform: uppercase;
+    }
+    .module-tag.red  { background: rgba(255,69,96,0.12); color: var(--red); border: 1px solid rgba(255,69,96,0.2); }
+    .module-tag.blue { background: rgba(74,158,255,0.12); color: var(--accent); border: 1px solid rgba(74,158,255,0.2); }
+    .module-tag.gold { background: rgba(255,179,0,0.12); color: var(--gold); border: 1px solid rgba(255,179,0,0.2); }
+
+    /* ——— Right panel ——— */
+    .right-panel {
+      padding: 56px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: var(--bg2);
+    }
+
+    .login-header {
+      margin-bottom: 36px;
+    }
+
+    .login-label {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .login-title {
+      font-family: var(--display);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    /* ——— Form ——— */
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .form-input {
+      width: 100%;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 1px;
+      padding: 12px 14px;
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      letter-spacing: 0.03em;
+    }
+
+    .form-input::placeholder {
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .form-input:focus {
+      border-color: var(--border-active);
+      background: rgba(74,158,255,0.04);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .form-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .checkbox-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-dim);
+      cursor: pointer;
+    }
+
+    .checkbox-wrap input[type=checkbox] {
+      appearance: none;
+      width: 14px; height: 14px;
+      border: 1px solid var(--border);
+      border-radius: 1px;
+      background: transparent;
+      cursor: pointer;
+      position: relative;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .checkbox-wrap input[type=checkbox]:checked {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .checkbox-wrap input[type=checkbox]:checked::after {
+      content: '✓';
+      position: absolute;
+      top: -1px; left: 2px;
+      font-size: 10px;
+      color: var(--bg);
+    }
+
+    .forgot-link {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .forgot-link:hover { color: var(--accent); }
+
+    .btn-login {
+      width: 100%;
+      padding: 14px;
+      background: var(--accent);
+      border: none;
+      border-radius: 1px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--bg);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+    }
+
+    .btn-login::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+      transition: left 0.4s;
+    }
+
+    .btn-login:hover::before { left: 100%; }
+    .btn-login:hover {
+      background: #5aadff;
+      box-shadow: 0 0 24px rgba(74,158,255,0.3);
+    }
+    .btn-login:active { transform: translateY(1px); }
+
+    .login-footer {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .system-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 6px; height: 6px;
+      background: #22c55e;
+      border-radius: 50%;
+      box-shadow: 0 0 6px #22c55e;
+    }
+
+    .version-tag {
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+    }
+
+    /* ——— Error state ——— */
+    .error-msg {
+      font-size: 11px;
+      color: var(--red);
+      margin-top: 6px;
+      display: none;
+      letter-spacing: 0.05em;
+    }
+    .error-msg.show { display: block; }
+
+    /* ——— Loading state ——— */
+    .btn-login.loading {
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    .btn-login.loading::after {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 14px; height: 14px;
+      border: 2px solid transparent;
+      border-top-color: var(--bg);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    /* ——— Responsive ——— */
+    @media (max-width: 680px) {
+      .login-wrap { grid-template-columns: 1fr; }
+      .left-panel { display: none; }
+      .right-panel { padding: 40px 28px; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="bg-canvas"></canvas>
+  <div class="glow-orb a"></div>
+  <div class="glow-orb b"></div>
+
+  <div class="login-wrap">
+    <!-- Left: Brand + Modules -->
+    <div class="left-panel">
+      <div class="brand">
+        <div class="brand-badge">NJAudit · InfoSec Lab</div>
+        <h1 class="brand-title">课题组<br>工具集平台</h1>
+        <p class="brand-sub">信息安全研究工具集成平台<br>三系统统一入口</p>
+      </div>
+
+      <div class="modules-list">
+        <div class="module-item">
+          <div class="module-dot red"></div>
+          <div class="module-info">
+            <div class="module-name">谣言早期检测</div>
+            <div class="module-desc">PreERD · HeGAN 传播预测</div>
+          </div>
+          <span class="module-tag red">模块 A</span>
+        </div>
+        <div class="module-item">
+          <div class="module-dot blue"></div>
+          <div class="module-info">
+            <div class="module-name">虚假新闻检测</div>
+            <div class="module-desc">MCL-MFND · 多模态融合</div>
+          </div>
+          <span class="module-tag blue">模块 B</span>
+        </div>
+        <div class="module-item">
+          <div class="module-dot gold"></div>
+          <div class="module-info">
+            <div class="module-name">财务舞弊识别</div>
+            <div class="module-desc">DAMF · 双层注意力融合</div>
+          </div>
+          <span class="module-tag gold">模块 C</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Login Form -->
+    <div class="right-panel">
+      <div class="login-header">
+        <div class="login-label">System Access</div>
+        <div class="login-title">身份验证</div>
+      </div>
+
+      <form id="login-form" autocomplete="off">
+        <div class="form-group">
+          <label class="form-label" for="username">用户名 / 工号</label>
+          <input class="form-input" id="username" type="text" placeholder="请输入用户名" required>
+          <div class="error-msg" id="err-user">用户名不能为空</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">密码</label>
+          <input class="form-input" id="password" type="password" placeholder="请输入密码" required>
+          <div class="error-msg" id="err-pass">密码不能为空</div>
+          <div class="error-msg" id="err-auth">用户名或密码错误（剩余尝试次数：<span id="tries">5</span>）</div>
+        </div>
+
+        <div class="form-row">
+          <label class="checkbox-wrap">
+            <input type="checkbox" id="remember">
+            记住登录状态
+          </label>
+          <a href="#" class="forgot-link">忘记密码？</a>
+        </div>
+
+        <button type="submit" class="btn-login" id="btn-login">
+          <span id="btn-text">进入系统</span>
+        </button>
+      </form>
+
+      <div class="login-footer">
+        <div class="system-status">
+          <div class="status-dot"></div>
+          系统运行正常
+        </div>
+        <div class="version-tag">v0.1.0 · Demo</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ——— Particle network background ———
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let W, H, particles = [];
+
+    function resize() {
+      W = canvas.width  = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+
+    function initParticles() {
+      particles = Array.from({ length: 60 }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.3,
+        vy: (Math.random() - 0.5) * 0.3,
+        r: Math.random() * 1.5 + 0.5,
+        alpha: Math.random() * 0.4 + 0.1,
+      }));
+    }
+
+    function drawParticles() {
+      ctx.clearRect(0, 0, W, H);
+      particles.forEach(p => {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+        if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(74,158,255,${p.alpha})`;
+        ctx.fill();
+      });
+
+      // Draw connections
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 120) {
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.strokeStyle = `rgba(74,158,255,${0.08 * (1 - dist / 120)})`;
+            ctx.lineWidth = 0.5;
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(drawParticles);
+    }
+
+    resize();
+    initParticles();
+    drawParticles();
+    window.addEventListener('resize', () => { resize(); initParticles(); });
+
+    // ——— Login form logic ———
+    let triesLeft = 5;
+    const form     = document.getElementById('login-form');
+    const btnLogin = document.getElementById('btn-login');
+    const btnText  = document.getElementById('btn-text');
+    const errUser  = document.getElementById('err-user');
+    const errPass  = document.getElementById('err-pass');
+    const errAuth  = document.getElementById('err-auth');
+    const triesSpan = document.getElementById('tries');
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const user = document.getElementById('username').value.trim();
+      const pass = document.getElementById('password').value;
+
+      // Clear errors
+      errUser.classList.remove('show');
+      errPass.classList.remove('show');
+      errAuth.classList.remove('show');
+
+      let hasErr = false;
+      if (!user) { errUser.classList.add('show'); hasErr = true; }
+      if (!pass) { errPass.classList.add('show'); hasErr = true; }
+      if (hasErr) return;
+
+      // Loading state
+      btnLogin.classList.add('loading');
+      btnText.style.opacity = '0';
+
+      // Simulate API call
+      await new Promise(r => setTimeout(r, 1200));
+
+      btnLogin.classList.remove('loading');
+      btnText.style.opacity = '1';
+
+      // Demo: accept admin/admin123
+      if (user === 'admin' && pass === 'admin123') {
+        btnLogin.style.background = '#22c55e';
+        btnText.textContent = '✓  验证通过';
+        setTimeout(() => {
+          window.location.href = 'index.html';
+        }, 800);
+      } else {
+        triesLeft--;
+        triesSpan.textContent = triesLeft;
+        errAuth.classList.add('show');
+        if (triesLeft <= 0) {
+          btnLogin.disabled = true;
+          btnText.textContent = '账户已锁定 15 分钟';
+          btnLogin.style.background = '#3a4a6a';
+        }
+      }
+    });
+  </script>
+</body>
+</html>
