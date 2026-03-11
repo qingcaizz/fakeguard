@@ -535,12 +535,13 @@
     .graph-view {
       display: none;
       flex: 1;
+      flex-direction: row;
       overflow: hidden;
       position: relative;
       padding: 24px;
       gap: 24px;
     }
-    .graph-view.active { display: flex; }
+    .graph-view.active { display: flex; flex-direction: row; }
 
     .graph-sidebar {
       width: 320px;
@@ -784,11 +785,12 @@
     .analysis-view {
       display: none;
       flex: 1;
+      flex-direction: row;
       overflow: hidden;
       padding: 24px;
       gap: 24px;
     }
-    .analysis-view.active { display: flex; }
+    .analysis-view.active { display: flex; flex-direction: row; }
 
     .analysis-left {
       width: 380px;
