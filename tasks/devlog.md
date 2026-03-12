@@ -59,3 +59,76 @@
 ## 后续日志（持续回填）
 
 <!-- 每完成一个开发动作后在此追加记录 -->
+
+---
+
+### 2026-03-12 模块 A 谣言检测前端 API 对接
+
+**完成内容：**
+- 重写 `tools/rumor/index.html` script 块，接入后端 13 个 API 接口
+- 新增 toast 通知系统 + 人工复核 modal（`</body>` 前追加）
+- 5 个视图全部接入真实 API：
+  - 数据接入：文件上传 → `POST /data/upload`，成功后显示队列条目 + "开始检测"按钮
+  - 传播图预测：`POST /posts/{id}/predict-graph` + `GET /predictions/{id}/graph`，D3 渲染，竞态防护
+  - AI 多维分析：`GET /results` 展示已有结果；"↺ 重新生成"→ `POST /posts/{id}/llm-rationales`，骨架屏等待
+  - 检测仪表盘：`POST /posts/{id}/classify`，真实 risk_score 驱动仪表盘动画
+  - 结果归档：`GET /results`（分页/搜索/筛选）；PDF 下载；人工复核（标签原地更新）
+
+**关键决策：**
+- 保持单文件结构（无构建工具），便于演示
+- `api()` 统一封装：解包 `json.data`，`code !== 0` 抛异常，`AbortController` 超时
+- `renderRationales()` 取 `items[0].llm_rationales`（GET /results 路径）
+- `submitReview()` 取响应 `final_label` 更新 DOM（非表单值）
+- `viewDetail()` 直接调用 `initAnalysis(true)` 避免按钮闪现
+- 后端同步修复：`classify()` 和 `llm_rationales()` 写入 `content_preview` 字段
+
+**验收标准：** 见 `docs/superpowers/specs/2026-03-12-rumor-frontend-api-design.md` 第 8 节
+
+---
+
+### 2026-03-11 模块 A 谣言检测后端实现
+
+**完成内容：**
+- 实现完整 Flask 后端，目录 `tools/rumor/backend/`
+- 目录结构：`app.py`（入口）、`config.py`、`db.py`、`utils.py`、`blueprints/`（4个蓝图）、`services/`（3个服务）、`tests/`
+
+**已实现接口（13个）：**
+- `POST /data/upload` — JSON/CSV 数据上传，存入 posts 集合
+- `POST /data/api-config` — 流数据采集配置（关键词+频率）
+- `GET /data/preprocessing-status` — 预处理进度统计
+- `POST /posts/{id}/predict-graph` — 传播图预测（Mock，确定性 hash）
+- `GET /predictions/{id}/graph` — 获取 D3.js 格式传播图
+- `POST /posts/{id}/llm-rationales` — GLM-4.5 六维理由生成（Real，两阶段串行）
+- `GET /analysis/{id}/semantic-vector` — 768维语义向量（Mock）
+- `POST /posts/{id}/classify` — 谣言分类（Mock）
+- `POST /posts/batch-classify` — 批量分类（Mock，单次最多100条）
+- `GET /results` — 结果列表（筛选+搜索+分页）
+- `GET /results/{id}` — 结果详情
+- `POST /results/{id}/export-pdf` — PDF 报告导出（PyMuPDF）
+- `POST /results/{id}/human-review` — 人工复核修正标签
+
+**关键决策：**
+- Mock 接口均用 `stable_hash(post_id)` 保证确定性（同一 post_id 返回相同结果）
+- LLM 使用 `glm-4-flash`（免费版），六维 Prompt 串行调用，阶段二依赖阶段一结果
+- 数据库操作均用 `update_one + upsert`，避免重复数据
+
+**质量修复（代码审查后）：**
+- `$regex` 查询用 `re.escape()` 防 ReDoS 攻击
+- 分页参数增加 try/except 防非数字输入 500
+- db.py 和 llm_rationales.py 使用双重检查锁保护懒加载线程安全
+- batch_classify 改为 `$in` 一次批量查询，限制100条上限
+- mock_graph.py 改用 enumerate 消除 O(n²)
+
+**测试：**
+- 6 个 smoke test 全部通过（不依赖真实 MongoDB 或 LLM key）
+
+**启动方式：**
+```bash
+cd tools/rumor/backend
+cp .env.example .env  # 填入 ZHIPUAI_API_KEY 和 MONGO_URI
+pip install -r requirements.txt
+python app.py  # 监听 http://0.0.0.0:5001
+```
+
+**遗留问题：**
+- [ ] 前端 index.html 当前使用纯本地 Mock 数据，需接入后端 API（修改 JS 函数调用 fetch）

@@ -84,7 +84,7 @@
 
 ## 阶段 2：前端对接（用户自行完成）
 
-- [ ] 谣言检测前端（Vue3 + Element Plus + D3.js）
+- [x] 谣言检测前端（原生 HTML+D3.js，接入后端 API，5个视图全部完成）
 - [ ] 虚假新闻检测前端（React + Ant Design）
 - [ ] 财务舞弊识别前端（HTML5 + ECharts）
 - [ ] 平台统一入口首页
