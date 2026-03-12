@@ -5,7 +5,7 @@ from utils import make_err
 
 def create_app():
     app = Flask(__name__)
-    CORS(app, origins=FRONTEND_ORIGIN)
+    CORS(app)
 
     from blueprints.data import data_bp
     from blueprints.posts import posts_bp

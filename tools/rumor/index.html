@@ -2121,11 +2121,26 @@
     async function handleFileSelect(files) {
       if (!files || files.length === 0) return;
       const file = files[0];
-      const fd = new FormData();
-      fd.append('file', file);
       toast('上传中...', 'info');
       try {
-        const data = await api('POST', '/data/upload', fd, true);
+        const text = await file.text();
+        let payload;
+        if (file.name.endsWith('.csv')) {
+          // CSV：首行为 header，后续行转为对象数组
+          const lines = text.trim().split('\n');
+          const headers = lines[0].split(',').map(h => h.trim());
+          payload = lines.slice(1).map(line => {
+            const vals = line.split(',');
+            const obj = {};
+            headers.forEach((h, i) => obj[h] = (vals[i] || '').trim());
+            if (!obj.post_id) obj.post_id = 'csv_' + Math.random().toString(36).slice(2, 8);
+            return obj;
+          });
+        } else {
+          payload = JSON.parse(text);
+          if (!Array.isArray(payload)) payload = [payload];
+        }
+        const data = await api('POST', '/data/upload', payload);
         state.currentPostId = data.post_ids[0];
         toast(`上传成功：${data.inserted} 条记录`, 'ok');
         prependQueueItem(file.name, data.inserted);
@@ -2183,7 +2198,13 @@
         document.getElementById('stat-depth').textContent = predData.max_depth;
         document.getElementById('stat-predicted').textContent = graphData.nodes.filter(n => !n.is_observed).length;
         const pidEl = document.querySelector('.post-id');
-        if (pidEl) pidEl.textContent = `POST_ID: ${state.currentPostId.slice(0,8)} · 已上传`;
+        if (pidEl) pidEl.textContent = `POST_ID: ${state.currentPostId} · 已上传`;
+        // 填充帖子内容
+        try {
+          const postDoc = await api('GET', `/posts/${state.currentPostId}`);
+          const contentEl = document.querySelector('.post-content');
+          if (contentEl && postDoc.content) contentEl.textContent = postDoc.content;
+        } catch (_) { /* 无 GET /posts/:id 接口时静默忽略 */ }
         renderGraph(graphData);
       } catch (e) {
         toast('传播图加载失败：' + e.message, 'error');
@@ -2536,6 +2557,19 @@
         closeReviewModal();
       } catch (e) { toast('复核失败：' + e.message, 'error'); }
     }
+
+    // ============================================================
+    // 页面初始化：清空静态 mock 队列
+    // ============================================================
+    // 清空静态 mock 队列（脚本在 body 底部，DOM 已就绪，直接执行）
+    (() => {
+      const list = document.querySelector('.queue-list');
+      if (list) {
+        list.querySelectorAll('.queue-item').forEach(el => el.remove());
+        const counter = list.querySelector('.queue-header span:last-child');
+        if (counter) counter.textContent = '0 个任务';
+      }
+    })();
   </script>
 
   <!-- ===== TOAST ===== -->
