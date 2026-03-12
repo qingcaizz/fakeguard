@@ -1693,8 +1693,10 @@
 
       <div class="analysis-right">
         <div class="analysis-info-header">LLM 多视角分析 · GLM-4.5</div>
-        <div style="font-family:var(--serif);font-size:12px;color:var(--text-dim);font-weight:300;margin-bottom:20px;letter-spacing:0.02em">两阶段六维递进式深度分析 — 结果由大语言模型实时生成</div>
+        <div style="font-family:var(--serif);font-size:12px;color:var(--text-dim);font-weight:300;margin-bottom:12px;letter-spacing:0.02em">两阶段六维递进式深度分析 — 结果由大语言模型实时生成</div>
+        <button id="btn-gen-analysis" onclick="generateAnalysis()" style="font-size:9px;letter-spacing:0.1em;background:rgba(255,69,96,0.15);border:1px solid rgba(255,69,96,0.3);color:#ff4560;padding:4px 12px;cursor:pointer;font-family:'IBM Plex Mono',monospace;margin-bottom:16px">↺ 重新生成</button>
 
+        <div id="accordion-root">
         <div class="analysis-stage-label">阶段一：核心事实与内容审查</div>
 
         <div class="accordion-item open">
@@ -1861,6 +1863,7 @@
             </div>
           </div>
         </div>
+        </div><!-- /#accordion-root -->
       </div>
     </div>
 
@@ -1972,8 +1975,8 @@
     <!-- ===== VIEW 5: RESULTS ===== -->
     <div class="view results-view" id="view-results">
       <div class="results-toolbar">
-        <input class="search-input" type="text" placeholder="搜索 帖子ID / 内容关键词...">
-        <select class="filter-select">
+        <input class="search-input" type="text" placeholder="搜索 帖子ID / 内容关键词..." oninput="onResultsSearch(this.value)">
+        <select class="filter-select" onchange="onResultsLabelFilter(this.value)">
           <option>全部标签</option>
           <option>真谣言</option>
           <option>假谣言</option>
@@ -2005,236 +2008,248 @@
               <th>操作</th>
             </tr>
           </thead>
-          <tbody>
-            <tr>
-              <td style="color:var(--red);letter-spacing:0.05em">3f2a</td>
-              <td style="color:var(--text);max-width:220px"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">震惊！某市自来水检测出重金属超标数百倍...</div></td>
-              <td class="score-cell high">0.847</td>
-              <td><span class="label-badge rumor">真谣言</span></td>
-              <td>2024-03-10 09:31</td>
-              <td>24 节点</td>
-              <td><div class="action-btns"><button class="act-btn" onclick="switchView('analysis', document.querySelectorAll('.nav-item')[2])">详情</button><button class="act-btn">复核</button><button class="act-btn">PDF</button></div></td>
-            </tr>
-            <tr>
-              <td style="color:var(--red);letter-spacing:0.05em">7c1b</td>
-              <td style="color:var(--text);max-width:220px"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">北京某医院发现不明传染病，患者已达数百人...</div></td>
-              <td class="score-cell high">0.792</td>
-              <td><span class="label-badge rumor">真谣言</span></td>
-              <td>2024-03-10 08:14</td>
-              <td>18 节点</td>
-              <td><div class="action-btns"><button class="act-btn">详情</button><button class="act-btn">复核</button><button class="act-btn">PDF</button></div></td>
-            </tr>
-            <tr>
-              <td style="color:var(--text-mid);letter-spacing:0.05em">a2d9</td>
-              <td style="color:var(--text);max-width:220px"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">研究表明长期使用手机会导致脑部损伤，专家警告...</div></td>
-              <td class="score-cell mid">0.531</td>
-              <td><span class="label-badge unknown">未证实</span></td>
-              <td>2024-03-09 22:47</td>
-              <td>9 节点</td>
-              <td><div class="action-btns"><button class="act-btn">详情</button><button class="act-btn">复核</button><button class="act-btn">PDF</button></div></td>
-            </tr>
-            <tr>
-              <td style="color:var(--text-mid);letter-spacing:0.05em">f8e3</td>
-              <td style="color:var(--text);max-width:220px"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">新款电动车续航可达1000公里，价格不到10万元...</div></td>
-              <td class="score-cell low">0.124</td>
-              <td><span class="label-badge false">非谣言</span></td>
-              <td>2024-03-09 19:03</td>
-              <td>3 节点</td>
-              <td><div class="action-btns"><button class="act-btn">详情</button><button class="act-btn">复核</button><button class="act-btn">PDF</button></div></td>
-            </tr>
-            <tr>
-              <td style="color:var(--red);letter-spacing:0.05em">b5c7</td>
-              <td style="color:var(--text);max-width:220px"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">紧急！某地发生7.8级地震，官方已封锁信息...</div></td>
-              <td class="score-cell high">0.923</td>
-              <td><span class="label-badge rumor">真谣言</span></td>
-              <td>2024-03-09 15:22</td>
-              <td>41 节点</td>
-              <td><div class="action-btns"><button class="act-btn">详情</button><button class="act-btn">复核</button><button class="act-btn">PDF</button></div></td>
-            </tr>
-            <tr>
-              <td style="color:var(--text-mid);letter-spacing:0.05em">d1a4</td>
-              <td style="color:var(--text);max-width:220px"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">今日A股某板块大涨，机构资金持续流入...</div></td>
-              <td class="score-cell low">0.089</td>
-              <td><span class="label-badge false">非谣言</span></td>
-              <td>2024-03-09 11:48</td>
-              <td>2 节点</td>
-              <td><div class="action-btns"><button class="act-btn">详情</button><button class="act-btn">复核</button><button class="act-btn">PDF</button></div></td>
-            </tr>
-          </tbody>
+          <tbody id="results-tbody"></tbody>
         </table>
       </div>
 
       <div class="results-footer">
-        <div class="page-info">显示 1-6，共 238 条记录</div>
-        <div class="page-btns">
-          <button class="page-btn">‹</button>
-          <button class="page-btn active">1</button>
-          <button class="page-btn">2</button>
-          <button class="page-btn">3</button>
-          <span style="font-size:12px;color:var(--text-dim);padding:0 4px">…</span>
-          <button class="page-btn">40</button>
-          <button class="page-btn">›</button>
-        </div>
+        <div class="page-info" id="page-info"></div>
+        <div class="page-btns" id="page-btns"></div>
       </div>
     </div>
 
   </main>
 
   <script>
-    // ===== NAVIGATION =====
-    const viewNames = { upload:'数据接入', graph:'传播图预测', analysis:'AI 多维分析', dashboard:'检测仪表盘', results:'结果归档' };
+    // ============================================================
+    // 常量 & 全局状态
+    // ============================================================
+    const API_BASE = 'http://localhost:5001/api/v1/rumor';
+
+    const state = {
+      currentPostId: null,
+      currentPredId: null,
+      resultsPage: 1,
+      resultsFilter: { label: '', query: '' },
+      reviewTargetId: null,
+      reviewRowEl: null,
+      graphLoading: false,
+      existingRiskScore: null
+    };
+
+    // ============================================================
+    // API 封装
+    // ============================================================
+    async function api(method, path, body = null, isFile = false, timeoutMs = 15000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const opts = { method, signal: controller.signal };
+        if (body && !isFile) {
+          opts.headers = { 'Content-Type': 'application/json' };
+          opts.body = JSON.stringify(body);
+        } else if (body) {
+          opts.body = body;
+        }
+        const res = await fetch(API_BASE + path, opts);
+        const json = await res.json();
+        if (json.code !== 0) throw new Error(json.message || '请求失败');
+        return json.data;
+      } catch (e) {
+        if (e.name === 'AbortError') throw new Error('请求超时');
+        throw e;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    // ============================================================
+    // Toast 通知
+    // ============================================================
+    let _toastTimer = null;
+    function toast(msg, type = 'info') {
+      const el = document.getElementById('toast');
+      const colors = { info: '#4a9eff', warn: '#eab308', error: '#ff4560', ok: '#22c55e' };
+      el.style.borderLeftColor = colors[type] || colors.info;
+      el.style.borderLeft = `3px solid ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      el.style.opacity = '1';
+      if (_toastTimer) clearTimeout(_toastTimer);
+      _toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2500);
+    }
+
+    // ============================================================
+    // 导航
+    // ============================================================
+    const viewNames = {
+      upload: '数据接入', graph: '传播图预测',
+      analysis: 'AI 多维分析', dashboard: '检测仪表盘', results: '结果归档'
+    };
+
+    function requirePost() {
+      if (!state.currentPostId) {
+        toast('请先上传数据', 'warn');
+        switchView('upload', document.querySelector('.nav-item'));
+        return false;
+      }
+      return true;
+    }
 
     function switchView(viewId, navEl) {
-      // Hide all views
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-
       const el = document.getElementById('view-' + viewId);
       if (el) el.classList.add('active');
       if (navEl) navEl.classList.add('active');
-
       document.getElementById('breadcrumb-cur').textContent = viewNames[viewId] || viewId;
 
-      if (viewId === 'graph') initGraph();
-      if (viewId === 'dashboard') initDashboard();
-      if (viewId === 'analysis') initAnalysis();
+      if (viewId === 'graph')     { if (requirePost()) initGraph(); }
+      if (viewId === 'analysis')  { if (requirePost()) initAnalysis(false); }
+      if (viewId === 'dashboard') { if (requirePost()) initDashboard(); }
+      if (viewId === 'results')   loadResults();
     }
 
-    // ===== D3 GRAPH =====
+    // ============================================================
+    // 视图 1: 数据接入
+    // ============================================================
+    function handleDrop(e) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      if (e.dataTransfer.files.length > 0) handleFileSelect(e.dataTransfer.files);
+    }
+
+    async function handleFileSelect(files) {
+      if (!files || files.length === 0) return;
+      const file = files[0];
+      const fd = new FormData();
+      fd.append('file', file);
+      toast('上传中...', 'info');
+      try {
+        const data = await api('POST', '/data/upload', fd, true);
+        state.currentPostId = data.post_ids[0];
+        toast(`上传成功：${data.inserted} 条记录`, 'ok');
+        prependQueueItem(file.name, data.inserted);
+      } catch (e) {
+        toast('上传失败：' + e.message, 'error');
+      }
+    }
+
+    function prependQueueItem(filename, count) {
+      const list = document.querySelector('.queue-list');
+      const oldBtn = list.querySelector('.start-btn-wrap');
+      if (oldBtn) oldBtn.remove();
+      const item = document.createElement('div');
+      item.className = 'queue-item';
+      item.innerHTML = `
+        <div>
+          <div class="queue-name">${filename}</div>
+          <div class="queue-meta">已上传 · ${count} 条记录</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="progress-bar"><div class="progress-fill ready"></div></div>
+          <span style="font-size:10px;color:var(--green);width:28px">✓</span>
+        </div>
+        <div class="queue-status ready">就绪</div>
+      `;
+      list.insertBefore(item, list.querySelector('.queue-item'));
+      const btnWrap = document.createElement('div');
+      btnWrap.className = 'start-btn-wrap';
+      btnWrap.style.cssText = 'padding:12px 0 4px;';
+      btnWrap.innerHTML = `
+        <button class="tb-btn primary" style="width:100%"
+          onclick="switchView('graph', document.querySelectorAll('.nav-item')[1])">
+          开始检测 →
+        </button>
+      `;
+      list.insertBefore(btnWrap, list.firstChild);
+    }
+
+    // ============================================================
+    // 视图 2: 传播图预测
+    // ============================================================
     let svgEl, simulation, zoomBehavior, gMain;
     let currentCheckpoint = 30;
 
-    function generateGraphData(minutes) {
-      const observedCount = Math.min(6 + Math.floor(minutes / 15), 12);
-      const predictedCount = Math.min(8 + Math.floor(minutes / 10), 20);
-
-      const nodes = [{ id: 'source', is_observed: true, isSource: true, influence: 1.0, verified: false, followers: 1247, depth: 0 }];
-
-      for (let i = 0; i < observedCount; i++) {
-        nodes.push({
-          id: `u${i+1}`,
-          is_observed: true,
-          influence: Math.random() * 0.6 + 0.2,
-          verified: Math.random() > 0.8,
-          followers: Math.floor(Math.random() * 5000 + 50),
-          depth: Math.floor(Math.random() * 3) + 1
-        });
+    async function initGraph() {
+      if (state.graphLoading) return;
+      state.graphLoading = true;
+      document.querySelectorAll('.checkpoint-btn').forEach(b => b.disabled = true);
+      try {
+        const predData = await api('POST', `/posts/${state.currentPostId}/predict-graph`, { checkpoint_minutes: currentCheckpoint });
+        state.currentPredId = predData.pred_id;
+        const graphData = await api('GET', `/predictions/${predData.pred_id}/graph`);
+        document.getElementById('stat-nodes').textContent = predData.node_count;
+        document.getElementById('stat-conf').textContent = predData.avg_confidence;
+        document.getElementById('stat-depth').textContent = predData.max_depth;
+        document.getElementById('stat-predicted').textContent = graphData.nodes.filter(n => !n.is_observed).length;
+        const pidEl = document.querySelector('.post-id');
+        if (pidEl) pidEl.textContent = `POST_ID: ${state.currentPostId.slice(0,8)} · 已上传`;
+        renderGraph(graphData);
+      } catch (e) {
+        toast('传播图加载失败：' + e.message, 'error');
+      } finally {
+        state.graphLoading = false;
+        document.querySelectorAll('.checkpoint-btn').forEach(b => b.disabled = false);
       }
-
-      for (let i = 0; i < predictedCount; i++) {
-        nodes.push({
-          id: `p${i+1}`,
-          is_observed: false,
-          influence: Math.random() * 0.4 + 0.1,
-          verified: false,
-          followers: Math.floor(Math.random() * 800 + 20),
-          depth: Math.floor(Math.random() * 3) + 2
-        });
-      }
-
-      const links = [];
-      const observedNodes = nodes.filter(n => n.is_observed && !n.isSource);
-      const predictedNodes = nodes.filter(n => !n.is_observed);
-
-      // Source → observed
-      observedNodes.forEach(n => {
-        const src = Math.random() > 0.6 ? 'source' : (observedNodes[Math.floor(Math.random() * observedNodes.indexOf(n))]?.id || 'source');
-        links.push({ source: src, target: n.id, confidence: Math.random() * 0.3 + 0.6, is_predicted: false });
-      });
-
-      // observed → predicted, or source → predicted
-      predictedNodes.forEach(n => {
-        const allPrev = nodes.filter(x => x.id !== n.id && !x.id.startsWith('p'));
-        const src = allPrev[Math.floor(Math.random() * allPrev.length)]?.id || 'source';
-        links.push({ source: src, target: n.id, confidence: Math.random() * 0.4 + 0.3, is_predicted: true });
-      });
-
-      return { nodes, links };
     }
 
-    function initGraph() {
+    function selectCheckpoint(btn, minutes) {
+      if (state.graphLoading) return;
+      document.querySelectorAll('.checkpoint-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentCheckpoint = minutes;
+      initGraph();
+    }
+
+    function renderGraph(data) {
       svgEl = document.getElementById('graph-svg');
       const W = svgEl.clientWidth || 700;
       const H = svgEl.clientHeight || 500;
       const svg = d3.select('#graph-svg');
       svg.selectAll('*').remove();
-
-      const data = generateGraphData(currentCheckpoint);
-
-      // Update stats
-      document.getElementById('stat-nodes').textContent = data.nodes.length;
-      document.getElementById('stat-predicted').textContent = data.nodes.filter(n => !n.is_observed).length;
-      document.getElementById('stat-conf').textContent = (data.links.reduce((s, l) => s + l.confidence, 0) / data.links.length).toFixed(2);
-      document.getElementById('stat-depth').textContent = Math.max(...data.nodes.map(n => n.depth || 0));
-
-      zoomBehavior = d3.zoom().scaleExtent([0.3, 3]).on('zoom', e => {
-        gMain.attr('transform', e.transform);
-      });
-
+      zoomBehavior = d3.zoom().scaleExtent([0.3, 3]).on('zoom', e => { gMain.attr('transform', e.transform); });
       svg.call(zoomBehavior);
       gMain = svg.append('g');
-
-      // Defs
       const defs = svg.append('defs');
-      // Glow filter
       const filter = defs.append('filter').attr('id', 'glow');
       filter.append('feGaussianBlur').attr('stdDeviation', '3').attr('result', 'coloredBlur');
       const feMerge = filter.append('feMerge');
       feMerge.append('feMergeNode').attr('in', 'coloredBlur');
       feMerge.append('feMergeNode').attr('in', 'SourceGraphic');
-
-      // Links
       const link = gMain.append('g').selectAll('line')
         .data(data.links).join('line')
         .attr('stroke', d => d.is_predicted ? 'rgba(255,69,96,0.4)' : 'rgba(200,210,230,0.5)')
         .attr('stroke-width', d => d.confidence * 2.5)
         .attr('stroke-dasharray', d => d.is_predicted ? '5,4' : null)
         .attr('stroke-linecap', 'round');
-
-      // Nodes
       const node = gMain.append('g').selectAll('g')
         .data(data.nodes).join('g')
         .call(d3.drag()
           .on('start', (e, d) => { if (!e.active) simulation.alphaTarget(0.3).restart(); d.fx = d.x; d.fy = d.y; })
-          .on('drag', (e, d) => { d.fx = e.x; d.fy = e.y; })
-          .on('end', (e, d) => { if (!e.active) simulation.alphaTarget(0); d.fx = null; d.fy = null; })
+          .on('drag',  (e, d) => { d.fx = e.x; d.fy = e.y; })
+          .on('end',   (e, d) => { if (!e.active) simulation.alphaTarget(0); d.fx = null; d.fy = null; })
         );
-
-      // Node circles
       node.append('circle')
         .attr('r', d => d.isSource ? 14 : (d.is_observed ? 6 + d.influence * 6 : 4 + d.influence * 4))
-        .attr('fill', d => {
-          if (d.isSource) return '#ff4560';
-          if (d.is_observed) return `rgba(200,210,230,${0.5 + d.influence * 0.5})`;
-          return 'rgba(50,65,100,0.8)';
-        })
-        .attr('stroke', d => {
-          if (d.isSource) return '#ff7090';
-          if (d.is_observed) return 'rgba(200,210,230,0.4)';
-          return 'rgba(90,110,160,0.5)';
-        })
+        .attr('fill', d => { if (d.isSource) return '#ff4560'; if (d.is_observed) return `rgba(200,210,230,${0.5 + d.influence * 0.5})`; return 'rgba(50,65,100,0.8)'; })
+        .attr('stroke', d => d.isSource ? '#ff7090' : (d.is_observed ? 'rgba(200,210,230,0.4)' : 'rgba(90,110,160,0.5)'))
         .attr('stroke-width', d => d.isSource ? 2 : 1)
         .attr('filter', d => d.isSource ? 'url(#glow)' : null)
         .on('mouseover', (e, d) => showTooltip(e, d))
         .on('mousemove', (e) => moveTooltip(e))
         .on('mouseout', () => hideTooltip());
-
-      // Source label
       node.filter(d => d.isSource).append('text')
         .attr('dy', -18).attr('text-anchor', 'middle')
         .attr('fill', '#ff4560').attr('font-size', 9)
         .attr('font-family', 'IBM Plex Mono').attr('letter-spacing', '0.1em')
         .text('SOURCE');
-
-      // Simulation
       simulation = d3.forceSimulation(data.nodes)
         .force('link', d3.forceLink(data.links).id(d => d.id).distance(d => d.is_predicted ? 80 : 60).strength(0.8))
         .force('charge', d3.forceManyBody().strength(-180))
         .force('center', d3.forceCenter(W / 2, H / 2))
         .force('collision', d3.forceCollide(d => (d.isSource ? 20 : 15)))
         .on('tick', () => {
-          link.attr('x1', d => d.source.x).attr('y1', d => d.source.y)
-              .attr('x2', d => d.target.x).attr('y2', d => d.target.y);
+          link.attr('x1', d => d.source.x).attr('y1', d => d.source.y).attr('x2', d => d.target.x).attr('y2', d => d.target.y);
           node.attr('transform', d => `translate(${d.x},${d.y})`);
         });
     }
@@ -2248,102 +2263,312 @@
       document.getElementById('tt-type').textContent = d.isSource ? '源帖子' : (d.is_observed ? '已观测' : 'HeGAN 预测');
       tt.classList.add('show');
     }
-
     function moveTooltip(e) {
       const tt = document.getElementById('graph-tooltip');
       const area = document.querySelector('.graph-canvas-area').getBoundingClientRect();
       tt.style.left = (e.clientX - area.left + 12) + 'px';
       tt.style.top  = (e.clientY - area.top  + 12) + 'px';
     }
-
-    function hideTooltip() {
-      document.getElementById('graph-tooltip').classList.remove('show');
-    }
-
-    function selectCheckpoint(btn, minutes) {
-      document.querySelectorAll('.checkpoint-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      currentCheckpoint = minutes;
-      initGraph();
-    }
-
+    function hideTooltip() { document.getElementById('graph-tooltip').classList.remove('show'); }
     function zoomIn()    { d3.select('#graph-svg').transition().call(zoomBehavior.scaleBy, 1.4); }
     function zoomOut()   { d3.select('#graph-svg').transition().call(zoomBehavior.scaleBy, 0.7); }
     function resetZoom() { d3.select('#graph-svg').transition().call(zoomBehavior.transform, d3.zoomIdentity); }
 
-    // ===== DASHBOARD ANIMATIONS =====
-    function initDashboard() {
-      const target = 0.847;
-      const duration = 1400;
-      const start = performance.now();
+    // ============================================================
+    // 视图 3: AI 多维分析
+    // ============================================================
+    const RATIONALE_META = [
+      { key: 'source_background',    stage: 1, title: '来源与背景信息分析',     role: '事实核查专家',               tags: ['来源审查', '背景核查', '综合评估'] },
+      { key: 'emotional_words',      stage: 1, title: '极端与绝对化语言识别',   role: '语义和话术分析专家',         tags: ['词汇识别', '煽动性分析', '综合评估'] },
+      { key: 'logic_fallacy',        stage: 1, title: '逻辑一致性与常识识别',   role: '逻辑分析专家',               tags: ['论点拆解', '逻辑审查', '矛盾检查', '常识比对'] },
+      { key: 'publisher_motivation', stage: 2, title: '动机与意图刻画',         role: '网络行为和心理画像分析专家', tags: ['证据整合 R1-R3', '动机推演', '整合结论'] },
+      { key: 'emotion_incitation',   stage: 2, title: '情感倾向与情绪价值分析', role: '情感与语义分析专家',         tags: ['情感识别', '价值分析', '综合评估'] },
+      { key: 'credibility',          stage: 2, title: '发布者可信度分析',       role: '信源评估专家',               tags: ['画像审查', '行为-内容交叉验证', '信源定级'] },
+    ];
 
-      // Update gauge arc
-      const totalLen = 314; // arc length ≈ π * r = π * 100
+    async function initAnalysis(readonly = false) {
+      const genBtn = document.getElementById('btn-gen-analysis');
+      if (genBtn) genBtn.style.display = readonly ? 'none' : '';
+      const root = document.getElementById('accordion-root');
+      if (!root) return;
+      try {
+        const data = await api('GET', `/results?post_id=${encodeURIComponent(state.currentPostId)}&page_size=1`);
+        const item = (data.items || [])[0];
+        if (item && item.llm_rationales) {
+          state.existingRiskScore = item.risk_score ?? null;
+          renderRationales(item.llm_rationales, item.risk_score);
+        } else {
+          root.innerHTML = `<div style="color:var(--text-dim);font-size:11px;padding:24px 0;text-align:center;letter-spacing:0.06em">暂无 LLM 分析结果 — 点击「↺ 重新生成」开始分析</div>`;
+        }
+      } catch (e) {
+        toast('加载分析结果失败：' + e.message, 'error');
+      }
+    }
 
+    function renderRationales(rationales, riskScore) {
+      const root = document.getElementById('accordion-root');
+      if (!root) return;
+      const s1 = rationales.stage_1_fact_review || {};
+      const s2 = rationales.stage_2_user_review  || {};
+      const allData = { ...s1, ...s2 };
+      let html = '<div class="analysis-stage-label">阶段一：核心事实与内容审查</div>';
+      let stage1Done = false;
+      RATIONALE_META.forEach((m, idx) => {
+        if (m.stage === 2 && !stage1Done) {
+          html += '<div class="analysis-stage-label" style="margin-top:20px">阶段二：用户与行为审查</div>';
+          stage1Done = true;
+        }
+        const text = allData[m.key] || '（暂无内容）';
+        const tags = m.tags.map(t => `<span class="acc-tag">${t}</span>`).join('');
+        html += `
+          <div class="accordion-item open">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+              <div class="acc-num">${idx + 1}</div>
+              <div><div class="acc-title">${m.title}</div><div class="acc-role">角色：${m.role}</div></div>
+              <div class="acc-chevron">▾</div>
+            </div>
+            <div class="accordion-body"><div class="accordion-content">
+              <div class="acc-tags">${tags}</div>
+              <div class="acc-text">${text}</div>
+              <div class="llm-meta"><span>GLM-4.5 · stage_${m.stage}.${m.key}</span></div>
+            </div></div>
+          </div>`;
+      });
+      root.innerHTML = html;
+      if (riskScore != null) {
+        const indicator = document.getElementById('risk-indicator');
+        const scoreEl   = document.querySelector('.rsn-val');
+        if (indicator) setTimeout(() => { indicator.style.left = (riskScore * 100).toFixed(1) + '%'; }, 300);
+        if (scoreEl)   scoreEl.textContent = riskScore.toFixed(3);
+      }
+    }
+
+    function showAnalysisSkeleton() {
+      const root = document.getElementById('accordion-root');
+      if (!root) return;
+      let html = '<style>@keyframes pulse{0%,100%{opacity:.4}50%{opacity:.8}}</style>';
+      for (let i = 0; i < 6; i++) {
+        html += `<div class="accordion-item" style="margin-bottom:8px"><div style="height:40px;background:rgba(255,255,255,0.04);border-radius:1px;animation:pulse 1.5s ease-in-out infinite;"></div></div>`;
+      }
+      root.innerHTML = html;
+    }
+
+    async function generateAnalysis() {
+      const backup = document.getElementById('accordion-root')?.innerHTML;
+      showAnalysisSkeleton();
+      const genBtn = document.getElementById('btn-gen-analysis');
+      if (genBtn) genBtn.disabled = true;
+      try {
+        const data = await api('POST', `/posts/${state.currentPostId}/llm-rationales`, null, false, 60000);
+        renderRationales(data.llm_rationales, state.existingRiskScore);
+        toast('分析生成完成', 'ok');
+      } catch (e) {
+        const root = document.getElementById('accordion-root');
+        if (root && backup) root.innerHTML = backup;
+        toast(e.message === '请求超时' ? '分析超时（>60s），请重试' : '生成失败：' + e.message, 'error');
+      } finally {
+        if (genBtn) genBtn.disabled = false;
+      }
+    }
+
+    function toggleAccordion(header) { header.parentElement.classList.toggle('open'); }
+
+    // ============================================================
+    // 视图 4: 检测仪表盘
+    // ============================================================
+    async function initDashboard() {
+      try {
+        const data = await api('POST', `/posts/${state.currentPostId}/classify`);
+        animateDashboard(data.risk_score, data.confidence, data.final_label);
+      } catch (e) {
+        toast('分类失败：' + e.message, 'error');
+      }
+    }
+
+    function animateDashboard(riskScore, confidence, finalLabel) {
+      const target = riskScore, duration = 1400, start = performance.now(), totalLen = 314;
+      const labelEl = document.querySelector('.gauge-label-final');
+      if (labelEl) labelEl.textContent = finalLabel;
+      const cards = document.querySelectorAll('.mc-val');
+      if (cards[0]) cards[0].innerHTML = `${riskScore.toFixed(3)}<span class="mc-unit">/ 1.0</span>`;
+      if (cards[1]) cards[1].innerHTML = `${(confidence * 100).toFixed(1)}<span class="mc-unit">%</span>`;
       function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
-
       function tick(now) {
-        const t = Math.min((now - start) / duration, 1);
-        const e = easeOut(t);
-        const val = target * e;
-
-        // Gauge number
+        const t = Math.min((now - start) / duration, 1), e = easeOut(t), val = target * e;
         document.getElementById('gauge-num').textContent = val.toFixed(3);
-
-        // Gauge arc
-        const arcLen = val * totalLen;
-        document.getElementById('gauge-arc').setAttribute('stroke-dasharray', `${arcLen} ${totalLen - arcLen + 200}`);
-
-        // Needle rotation: -90° (0) to +90° (1.0) = 180° total
-        const angle = -90 + val * 180;
-        document.getElementById('gauge-needle').setAttribute('transform', `rotate(${angle}, 130, 140)`);
-
+        document.getElementById('gauge-arc').setAttribute('stroke-dasharray', `${val * totalLen} ${totalLen - val * totalLen + 200}`);
+        document.getElementById('gauge-needle').setAttribute('transform', `rotate(${-90 + val * 180}, 130, 140)`);
         if (t < 1) requestAnimationFrame(tick);
       }
-
       requestAnimationFrame(tick);
-
-      // Risk factor bars
       setTimeout(() => {
-        const bars = [
-          { id: 'rf1', w: 91 }, { id: 'rf2', w: 82 },
-          { id: 'rf3', w: 60 }, { id: 'rf4', w: 72 }
-        ];
-        bars.forEach((b, i) => {
-          setTimeout(() => {
-            document.getElementById(b.id).style.transition = 'width 0.7s cubic-bezier(0.16,1,0.3,1)';
-            document.getElementById(b.id).style.width = b.w + '%';
-          }, i * 100);
-        });
+        [
+          { id: 'rf1', w: Math.round(riskScore * 100) },
+          { id: 'rf2', w: Math.round(confidence * 100) },
+          { id: 'rf3', w: 60 },
+          { id: 'rf4', w: Math.round((1 - riskScore) * 100) }
+        ].forEach((b, i) => setTimeout(() => {
+          const el = document.getElementById(b.id);
+          if (el) { el.style.transition = 'width 0.7s cubic-bezier(0.16,1,0.3,1)'; el.style.width = b.w + '%'; }
+        }, i * 100));
       }, 200);
     }
 
-    // ===== ANALYSIS =====
-    function initAnalysis() {
-      const indicator = document.getElementById('risk-indicator');
-      if (indicator) {
-        setTimeout(() => { indicator.style.left = '84.7%'; }, 300);
+    // ============================================================
+    // 视图 5: 结果归档
+    // ============================================================
+    const LABEL_CLASS = { '真谣言': 'rumor', '假谣言': 'false', '未证实': 'unknown', '非谣言': 'false' };
+
+    async function loadResults() {
+      const { label, query } = state.resultsFilter;
+      const params = new URLSearchParams({ page: state.resultsPage, page_size: 20 });
+      if (label) params.set('label', label);
+      if (query) params.set('post_id', query);
+      try {
+        const data = await api('GET', `/results?${params}`);
+        renderResultsTable(data.items || []);
+        renderPagination(data.total, data.page, data.page_size);
+      } catch (e) {
+        toast('加载结果失败：' + e.message, 'error');
       }
     }
 
-    function toggleAccordion(header) {
-      const item = header.parentElement;
-      item.classList.toggle('open');
-    }
-
-    function handleDrop(e) {
-      e.preventDefault();
-      e.currentTarget.classList.remove('drag-over');
-      const files = e.dataTransfer.files;
-      if (files.length > 0) {
-        handleFileSelect(files);
+    function renderResultsTable(items) {
+      const tbody = document.getElementById('results-tbody');
+      if (!tbody) return;
+      if (items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-dim);padding:32px">暂无数据</td></tr>`;
+        return;
       }
+      tbody.innerHTML = items.map(item => {
+        const pid = item.post_id || '—', label = item.final_label || '—';
+        const score = item.risk_score != null ? item.risk_score.toFixed(3) : '—';
+        const time = (item.updated_at || '').slice(0, 16).replace('T', ' ');
+        const cls = LABEL_CLASS[label] || 'unknown';
+        const scoreClass = item.risk_score > 0.6 ? 'high' : item.risk_score > 0.4 ? 'mid' : 'low';
+        return `<tr data-result-id="${item.result_id || ''}" data-post-id="${pid}" data-label="${label}">
+          <td style="color:var(--red);letter-spacing:0.05em">${pid.slice(0,8)}</td>
+          <td style="color:var(--text);max-width:220px"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.content_preview || pid}</div></td>
+          <td class="score-cell ${scoreClass}">${score}</td>
+          <td><span class="label-badge ${cls}">${label}</span></td>
+          <td>${time}</td><td>—</td>
+          <td><div class="action-btns">
+            <button class="act-btn" onclick="viewDetail('${pid}')">详情</button>
+            <button class="act-btn" onclick="openReviewModal('${item.result_id}', '${label}', this.closest('tr'))">复核</button>
+            <button class="act-btn" onclick="exportPDF('${item.result_id}')">PDF</button>
+          </div></td>
+        </tr>`;
+      }).join('');
     }
 
-    function handleFileSelect(files) {
-      console.log('Selected files:', files);
+    function renderPagination(total, page, pageSize) {
+      const info = document.getElementById('page-info'), btns = document.getElementById('page-btns');
+      if (!info || !btns) return;
+      info.textContent = `显示 ${Math.min((page-1)*pageSize+1, total)}-${Math.min(page*pageSize, total)}，共 ${total} 条记录`;
+      const tp = Math.max(1, Math.ceil(total / pageSize));
+      let html = `<button class="page-btn" onclick="goPage(${page-1})" ${page<=1?'disabled':''}>‹</button>`;
+      for (let p = 1; p <= tp; p++) {
+        if (p === 1 || p === tp || Math.abs(p - page) <= 1) html += `<button class="page-btn ${p===page?'active':''}" onclick="goPage(${p})">${p}</button>`;
+        else if (Math.abs(p - page) === 2) html += `<span style="color:var(--text-dim);padding:0 4px">…</span>`;
+      }
+      html += `<button class="page-btn" onclick="goPage(${page+1})" ${page>=tp?'disabled':''}>›</button>`;
+      btns.innerHTML = html;
+    }
+
+    function goPage(p) { state.resultsPage = Math.max(1, p); loadResults(); }
+
+    function viewDetail(postId) {
+      state.currentPostId = postId;
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById('view-analysis')?.classList.add('active');
+      document.querySelectorAll('.nav-item')[2]?.classList.add('active');
+      document.getElementById('breadcrumb-cur').textContent = 'AI 多维分析';
+      initAnalysis(true);
+    }
+
+    function onResultsSearch(val) { state.resultsFilter.query = val; state.resultsPage = 1; loadResults(); }
+    function onResultsLabelFilter(val) { state.resultsFilter.label = val === '全部标签' ? '' : val; state.resultsPage = 1; loadResults(); }
+
+    async function exportPDF(resultId) {
+      toast('生成 PDF 中...', 'info');
+      try {
+        const res = await fetch(`${API_BASE}/results/${resultId}/export-pdf`, { method: 'POST' });
+        const ct = res.headers.get('Content-Type') || '';
+        if (res.ok && ct.includes('application/pdf')) {
+          const blob = await res.blob(), url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = `rumor_report_${resultId.slice(0,8)}.pdf`; a.click();
+          URL.revokeObjectURL(url);
+          toast('PDF 下载成功', 'ok');
+        } else {
+          let msg = '导出失败';
+          try { const j = await res.json(); msg = j.message || msg; } catch {}
+          toast(msg, 'error');
+        }
+      } catch (e) { toast('导出失败：' + e.message, 'error'); }
+    }
+
+    function openReviewModal(resultId, currentLabel, rowEl) {
+      state.reviewTargetId = resultId; state.reviewRowEl = rowEl;
+      const sel = document.getElementById('review-label');
+      if (sel) sel.value = currentLabel;
+      document.getElementById('review-modal').style.display = 'flex';
+    }
+
+    function closeReviewModal() {
+      document.getElementById('review-modal').style.display = 'none';
+      state.reviewTargetId = null; state.reviewRowEl = null;
+    }
+
+    async function submitReview() {
+      const label = document.getElementById('review-label')?.value;
+      if (!label || !state.reviewTargetId) return;
+      try {
+        const data = await api('POST', `/results/${state.reviewTargetId}/human-review`, { final_label: label });
+        const newLabel = data.final_label;
+        if (state.reviewRowEl) {
+          const badge = state.reviewRowEl.querySelector('.label-badge');
+          if (badge) { badge.textContent = newLabel; badge.className = `label-badge ${LABEL_CLASS[newLabel] || 'unknown'}`; }
+          state.reviewRowEl.dataset.label = newLabel;
+        }
+        toast('标签已更新', 'ok');
+        closeReviewModal();
+      } catch (e) { toast('复核失败：' + e.message, 'error'); }
     }
   </script>
+
+  <!-- ===== TOAST ===== -->
+  <div id="toast" style="
+    position:fixed;bottom:24px;right:24px;
+    background:#1a2040;border:1px solid rgba(255,255,255,0.12);
+    padding:12px 18px;border-radius:2px;font-size:11px;
+    font-family:'IBM Plex Mono',monospace;letter-spacing:0.04em;
+    color:#dde6f5;z-index:9999;opacity:0;
+    transition:opacity 0.25s;pointer-events:none;
+    max-width:340px;line-height:1.5;
+  "></div>
+
+  <!-- ===== REVIEW MODAL ===== -->
+  <div id="review-modal" style="
+    display:none;position:fixed;inset:0;
+    background:rgba(0,0,0,0.65);z-index:1000;
+    align-items:center;justify-content:center;
+  ">
+    <div style="background:#0d1020;border:1px solid rgba(255,255,255,0.1);padding:28px;border-radius:2px;width:300px;">
+      <div style="font-size:12px;color:#8a9ab8;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:16px">人工复核 — 修正标签</div>
+      <select id="review-label" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);padding:8px 10px;font-size:11px;color:#dde6f5;font-family:'IBM Plex Mono',monospace;margin-bottom:16px;border-radius:1px;outline:none;">
+        <option value="真谣言">真谣言</option>
+        <option value="假谣言">假谣言</option>
+        <option value="未证实">未证实</option>
+        <option value="非谣言">非谣言</option>
+      </select>
+      <div style="display:flex;gap:8px">
+        <button onclick="submitReview()" style="flex:1;background:#ff4560;border:none;color:#fff;padding:8px;font-size:10px;letter-spacing:0.1em;font-family:'IBM Plex Mono',monospace;cursor:pointer;border-radius:1px">确认</button>
+        <button onclick="closeReviewModal()" style="flex:1;background:transparent;border:1px solid rgba(255,255,255,0.15);color:#8a9ab8;padding:8px;font-size:10px;letter-spacing:0.1em;font-family:'IBM Plex Mono',monospace;cursor:pointer;border-radius:1px">取消</button>
+      </div>
+    </div>
+  </div>
 
 </body>
 </html>
