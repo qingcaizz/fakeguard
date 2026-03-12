@@ -1,0 +1,8 @@
+flask==3.0.3
+flask-cors==4.0.1
+pymongo==4.7.3
+python-dotenv==1.0.1
+openai>=1.30.0
+PyMuPDF>=1.24.4
+pytest==8.2.2
+pytest-mock==3.14.0
