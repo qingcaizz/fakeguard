@@ -31,10 +31,32 @@ const state = {
 ### 2.2 API 层
 
 ```javascript
-async function api(method, path, body = null, isFile = false) {
-  // 统一 fetch 封装
-  // 返回 response.data，网络错误抛出异常
+// 统一 fetch 封装
+// 后端统一响应格式：{ code, message, request_id, data }
+// api() 返回 response.data（即 JSON 中 data 字段）
+// code !== 0 时抛出 Error(message)
+// 网络错误（fetch 失败）抛出异常
+// LLM 接口超时：通过 AbortController + setTimeout(60000) 实现
+async function api(method, path, body = null, isFile = false, timeoutMs = 15000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const opts = { method, signal: controller.signal };
+    if (body && !isFile) {
+      opts.headers = { 'Content-Type': 'application/json' };
+      opts.body = JSON.stringify(body);
+    } else if (body) {
+      opts.body = body; // FormData
+    }
+    const res = await fetch(API_BASE + path, opts);
+    const json = await res.json();
+    if (json.code !== 0) throw new Error(json.message);
+    return json.data;
+  } finally {
+    clearTimeout(timer);
+  }
 }
+// LLM 调用示例：api('POST', path, body, false, 60000)
 ```
 
 ### 2.3 通知系统
@@ -107,7 +129,13 @@ AI 多维分析
 
 <!-- 人工复核 Modal -->
 <div id="review-modal" style="display:none;position:fixed;inset:0;...">
-  <select id="review-label">真谣言/假谣言/未证实/非谣言</select>
+  <!-- option value 必须等于中文显示文本，与后端枚举 ["真谣言","假谣言","未证实","非谣言"] 一致 -->
+  <select id="review-label">
+    <option value="真谣言">真谣言</option>
+    <option value="假谣言">假谣言</option>
+    <option value="未证实">未证实</option>
+    <option value="非谣言">非谣言</option>
+  </select>
   <button onclick="submitReview()">确认</button>
   <button onclick="closeReviewModal()">取消</button>
 </div>
@@ -135,36 +163,51 @@ handleFileSelect(files)
 initGraph()
   1. 检查 state.currentPostId，无则 toast+跳数据接入
   2. POST /posts/{id}/predict-graph { checkpoint_minutes }
+     响应：{ pred_id, node_count, avg_confidence, max_depth, checkpoint_minutes }
      → state.currentPredId = pred_id
-     → 更新 stat-nodes/stat-predicted/stat-conf/stat-depth
+     → stat-nodes  = node_count
+     → stat-conf   = avg_confidence
+     → stat-depth  = max_depth
   3. GET /predictions/{pred_id}/graph
-     → 用 { nodes, links } 驱动 D3 forceSimulation（逻辑不变）
+     响应：{ nodes, links, meta }
+     → stat-predicted = nodes.filter(n => !n.is_observed).length  ← 前端自行过滤
+     → 用 { nodes, links } 驱动 D3 forceSimulation（核心逻辑不变）
 
 selectCheckpoint(btn, minutes)
+  → 若当前正在加载（loading 标志为 true）则忽略点击（禁用按钮防竞态）
   → currentCheckpoint = minutes → initGraph()
 ```
 
 ### 5.3 AI 多维分析视图
 
 ```
-initAnalysis()
+initAnalysis(readonly = false)
   1. 检查 currentPostId，无则 toast+跳数据接入
-  2. 尝试 GET /results?post_id={id}&page_size=1
-     → 若有 llm_rationales → renderRationales(data)
+  2. GET /results?post_id={id}&page_size=1
+     响应：{ total, page, page_size, items: [...] }
+     → 取 items[0]（若有）
+     → 若 items[0].llm_rationales 存在 → renderRationales(items[0].llm_rationales, items[0].risk_score)
      → 若无 → 显示"暂无分析，点击生成"提示
+  3. readonly 模式（从结果归档"详情"跳入）：
+     → 隐藏"重新生成"按钮，不触发任何写操作
 
-renderRationales(rationales)
+renderRationales(rationales, riskScore)
   → 动态生成 6 个 accordion-item
   → stage_1_fact_review: source_background/emotional_words/logic_fallacy
   → stage_2_user_review: publisher_motivation/emotion_incitation/credibility
-  → risk_score 驱动 risk-indicator 位置
+  → riskScore 驱动 risk-indicator 位置（left = riskScore * 100 + '%'）
 
-generateAnalysis()  ← "重新生成"按钮
-  → 显示骨架屏（6个灰色 placeholder）
-  → POST /posts/{id}/llm-rationales
-  → 成功 → renderRationales()
-  → 失败 → toast error，恢复旧内容
+generateAnalysis()  ← "重新生成"按钮（只读模式下隐藏）
+  → 显示骨架屏（6个灰色 placeholder，各 40px 高）
+  → POST /posts/{id}/llm-rationales（timeoutMs = 60000）
+  → 响应结构：api() 解包后的 data = { result_id, llm_rationales: { stage_1_fact_review, stage_2_user_review } }
+    （注意：该接口不返回 risk_score，需沿用 existingRiskScore 或保持当前值）
+  → 成功 → renderRationales(data.llm_rationales, existingRiskScore)
+  → AbortError（超时）→ toast("分析超时，请重试", 'error')，恢复旧内容
+  → 其他错误 → toast(error.message, 'error')，恢复旧内容
 ```
+
+**流程断点说明：** 若用户跳过 AI 分析视图直接进入仪表盘，`analysis_results` 中只有 `classify` 写入的字段（`final_label/risk_score/confidence`），`llm_rationales` 为空。此时分析视图显示"暂无分析"，归档表格"详情"跳入分析视图同样显示"暂无分析"，行为一致，无需特殊处理。
 
 ### 5.4 检测仪表盘视图
 
@@ -172,28 +215,44 @@ generateAnalysis()  ← "重新生成"按钮
 initDashboard()
   1. 检查 currentPostId
   2. POST /posts/{id}/classify
-     → { final_label, risk_score, confidence }
+     响应：{ final_label, risk_score, confidence }
   3. 动画驱动：target = risk_score（替换原硬编码 0.847）
-  4. 更新 metric-card：风险评分/置信度/（传播规模保留Mock）
+  4. 更新 metric-card：
+     - 综合风险评分 = risk_score
+     - 检测置信度   = (confidence * 100).toFixed(1) + '%'
+     - 预测传播规模 = 保留 Mock（演示场景固定展示，后端未提供该指标）
+  5. gauge-label-final 文本 = final_label
 ```
 
 ### 5.5 结果归档视图
 
 ```
 loadResults()
-  → GET /results?page={p}&page_size=20&label={l}&post_id={q}
+  → state.resultsFilter = { label: string, query: string }
+     query 字段对应后端参数 post_id（后端用 $regex 模糊匹配）
+     query/label 为空字符串时省略对应 URL 参数（不传 post_id= 或 label=）
+  → GET /results?page={p}&page_size=20[&label={l}][&post_id={query}]
   → renderResultsTable(items)
   → renderPagination(total, page, page_size)
 
 renderResultsTable(items)
   → 清空 <tbody>，动态生成行
   → "详情"：state.currentPostId = item.post_id → switchView('analysis')
-  → "复核"：openReviewModal(item.result_id, item.final_label)
+  → "复核"：openReviewModal(item.result_id, item.final_label)（modal 预选当前标签）
+
+submitReview()
+  → POST /results/{id}/human-review { final_label: reviewLabel.value }
+  → 响应 data = { result_id, final_label }（取响应中的 final_label 更新 DOM，防止前后端不一致）
+  → 成功 → 该行 .label-badge 文本和 class 原地更新 → closeReviewModal()
+  → 失败 → toast(error.message, 'error')，不关闭 modal
   → "PDF" ：exportPDF(item.result_id)
 
 exportPDF(result_id)
-  → fetch POST /results/{id}/export-pdf
-  → response.blob() → URL.createObjectURL → <a> download
+  → fetch POST /results/{id}/export-pdf（不经过 api() 封装，直接 fetch）
+  → 检查 response.ok && Content-Type.includes('application/pdf')
+    → 是：response.blob() → URL.createObjectURL → <a download> 触发下载
+    → 否：尝试 response.json() 取 json.message；若 parse 失败则降级为 "导出失败"
+          → toast(errorMsg, 'error')
 
 submitReview()
   → POST /results/{id}/human-review { final_label }
@@ -233,3 +292,5 @@ submitReview()
 5. 结果归档表格展示真实数据，分页/筛选/搜索正常工作
 6. PDF 导出文件可下载，人工复核标签原地更新
 7. 后端不可达时 toast 提示，不崩溃
+8. 切换时间截点到 60 分钟后，传播图节点数应多于 30 分钟时（Mock 确定性验证）
+9. 从结果归档"详情"跳入分析视图时，"重新生成"按钮不可见
