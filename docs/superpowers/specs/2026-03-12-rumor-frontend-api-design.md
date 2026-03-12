@@ -254,9 +254,6 @@ exportPDF(result_id)
     → 否：尝试 response.json() 取 json.message；若 parse 失败则降级为 "导出失败"
           → toast(errorMsg, 'error')
 
-submitReview()
-  → POST /results/{id}/human-review { final_label }
-  → 成功 → 该行标签原地更新 → closeReviewModal()
 ```
 
 ---
@@ -268,6 +265,7 @@ submitReview()
 | 后端未启动 | `toast("后端连接失败，请确认服务已启动 (port 5001)", 'error')` |
 | currentPostId 为空 | `toast("请先上传数据", 'warn')` + 自动跳回数据接入视图 |
 | LLM 超时 (>60s) | 骨架屏消失，toast 提示，恢复旧分析结果 |
+| 传播图加载中重复点击截点 | loading 标志为 true 时忽略点击；loading 在请求完成（成功或失败）后重置为 false，避免按钮永久锁死 |
 | PDF (PyMuPDF未装) | toast 显示后端错误原因 |
 | 404（post/result不存在） | toast 显示具体错误，视图保持当前状态 |
 
