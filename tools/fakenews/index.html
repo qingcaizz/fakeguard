@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>虚假新闻检测 — 模块 B</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@300;400;500&family=Noto+Serif+SC:wght@300;400&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #06080f;
+      --bg2:     #0a0d18;
+      --bg3:     #0d1020;
+      --bg4:     #111526;
+      --surface: rgba(255,255,255,0.025);
+      --border:  rgba(255,255,255,0.055);
+      --border2: rgba(255,255,255,0.1);
+      --text:    #dde6f5;
+      --text-dim:#5a6a8a;
+      --text-mid:#8a9ab8;
+      --red:     #ff4560;
+      --red2:    #ff2040;
+      --red-dim: rgba(255,69,96,0.1);
+      --red-glow:rgba(255,69,96,0.25);
+      --green:   #22c55e;
+      --yellow:  #eab308;
+      --blue:    #4a9eff;
+      --mono:    'IBM Plex Mono', monospace;
+      --serif:   'Noto Serif SC', serif;
+      --display: 'Playfair Display', serif;
+      --nav-w:   200px;
+    }
+
+    html, body { height: 100%; overflow: hidden; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      display: flex;
+    }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar {
+      width: var(--nav-w);
+      min-height: 100vh;
+      background: var(--bg2);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .sidebar-top {
+      padding: 20px 16px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .back-link {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      color: var(--text-dim);
+      text-decoration: none;
+      letter-spacing: 0.08em;
+      margin-bottom: 16px;
+      transition: color 0.15s;
+    }
+    .back-link:hover { color: var(--text-mid); }
+
+    .module-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--red);
+      border: 1px solid rgba(255,69,96,0.25);
+      padding: 4px 10px;
+      border-radius: 1px;
+      margin-bottom: 10px;
+    }
+
+    .module-dot-badge {
+      width: 5px; height: 5px;
+      background: var(--red);
+      border-radius: 50%;
+      box-shadow: 0 0 6px var(--red);
+      animation: blink 2s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .sidebar-title {
+      font-family: var(--display);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .nav-group {
+      padding: 12px 10px 6px;
+    }
+
+    .nav-label {
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      padding: 0 6px;
+      margin-bottom: 4px;
+    }
+
+    .nav-sep {
+      height: 1px;
+      background: var(--border);
+      margin: 6px 16px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 8px;
+      border-radius: 2px;
+      cursor: pointer;
+      font-size: 11px;
+      color: var(--text-mid);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      letter-spacing: 0.02em;
+      position: relative;
+      margin-bottom: 1px;
+    }
+
+    .nav-item:hover {
+      background: var(--surface);
+      color: var(--text);
+      transform: translateX(2px);
+    }
+
+    .nav-item.active {
+      background: rgba(255,69,96,0.1);
+      color: var(--red);
+    }
+
+    .nav-item.active::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 20%; bottom: 20%;
+      width: 2px;
+      background: var(--red);
+      border-radius: 0 1px 1px 0;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from { transform: scaleY(0); }
+      to { transform: scaleY(1); }
+    }
+
+    .nav-num {
+      width: 16px; height: 16px;
+      border: 1px solid currentColor;
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+      flex-shrink: 0;
+      opacity: 0.7;
+    }
+
+    .nav-item.active .nav-num { opacity: 1; }
+
+    .sidebar-status {
+      margin-top: auto;
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .status-dot-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 9px;
+      color: var(--text-dim);
+    }
+
+    .status-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 5px var(--green);
+    }
+
+    /* ===== MAIN ===== */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .topbar {
+      height: 48px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      flex-shrink: 0;
+      background: var(--bg);
+    }
+
+    .topbar-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+    .topbar-breadcrumb .cur { color: var(--red); }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      flex: 1;
+      overflow: hidden;
+    }
+    .view.active { display: flex; flex-direction: column; overflow: hidden; }
+
+    .view-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 32px;
+    }
+
+    .view-scroll::-webkit-scrollbar { width: 4px; }
+    .view-scroll::-webkit-scrollbar-track { background: transparent; }
+    .view-scroll::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+    /* View header */
+    .view-header { margin-bottom: 24px; }
+    .view-eyebrow {
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 8px;
+      opacity: 0.8;
+    }
+    .view-title {
+      font-family: var(--display);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+    .view-desc {
+      font-size: 11px;
+      color: var(--text-dim);
+      line-height: 1.6;
+    }
+
+    /* Cards / Panels */
+    .card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 14px;
+    }
+
+    /* Form elements */
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 7px;
+    }
+
+    .field textarea,
+    .field input[type="text"],
+    .field input[type="number"],
+    .field select {
+      width: 100%;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 10px 12px;
+      border-radius: 2px;
+      outline: none;
+      transition: border-color 0.2s;
+      resize: vertical;
+    }
+
+    .field textarea:focus,
+    .field input:focus,
+    .field select:focus {
+      border-color: rgba(255,69,96,0.4);
+    }
+
+    .field textarea { min-height: 120px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 20px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border-radius: 2px;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .btn-primary {
+      background: var(--red);
+      color: #fff;
+    }
+    .btn-primary:not(:disabled):hover {
+      background: var(--red2);
+      box-shadow: 0 0 20px var(--red-glow), 0 4px 12px rgba(255,69,96,0.3);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border2);
+      color: var(--text-mid);
+    }
+    .btn-outline:not(:disabled):hover {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      font-size: 9px;
+      padding: 5px 10px;
+    }
+    .btn-ghost:not(:disabled):hover { color: var(--red); border-color: rgba(255,69,96,0.3); }
+
+    /* Loading spinner */
+    .spinner {
+      width: 12px; height: 12px;
+      border: 2px solid rgba(255,255,255,0.2);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===== DETECT VIEW LAYOUT ===== */
+    .detect-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 1100px) {
+      .detect-layout { grid-template-columns: 1fr; }
+    }
+
+    /* Result panel */
+    .result-panel {
+      display: none;
+    }
+    .result-panel.visible { display: block; }
+
+    /* Verdict */
+    .verdict-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .verdict-label {
+      font-family: var(--display);
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .verdict-label.fake { color: var(--red); }
+    .verdict-label.real { color: var(--green); }
+
+    .verdict-conf {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    /* ECharts containers */
+    .chart-gauge { width: 100%; height: 180px; }
+    .chart-radar { width: 100%; height: 220px; }
+    .chart-pie   { width: 100%; height: 220px; }
+    .chart-bar   { width: 100%; height: 220px; }
+    .chart-line  { width: 100%; height: 220px; }
+
+    /* Prob bars */
+    .prob-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .prob-label {
+      font-size: 10px;
+      color: var(--text-dim);
+      width: 60px;
+      flex-shrink: 0;
+    }
+    .prob-bar-bg {
+      flex: 1;
+      height: 6px;
+      background: var(--bg3);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .prob-bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .prob-bar-fill.fake { background: var(--red); }
+    .prob-bar-fill.real { background: var(--green); }
+    .prob-val {
+      font-size: 10px;
+      color: var(--text-mid);
+      width: 40px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    /* Reasons accordion */
+    .reasons-block { margin-bottom: 10px; }
+
+    .reasons-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      cursor: pointer;
+      font-size: 10px;
+      color: var(--text-mid);
+      letter-spacing: 0.06em;
+      transition: all 0.2s;
+    }
+    .reasons-toggle:hover { border-color: var(--border2); color: var(--text); }
+    .reasons-toggle .arrow { transition: transform 0.25s; font-size: 8px; }
+    .reasons-toggle.open .arrow { transform: rotate(180deg); }
+
+    .reasons-body {
+      display: none;
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 2px 2px;
+      padding: 10px 12px;
+    }
+    .reasons-body.open { display: block; }
+
+    .reason-item {
+      font-size: 11px;
+      color: var(--text-mid);
+      line-height: 1.7;
+      padding: 2px 0;
+      font-family: var(--serif);
+    }
+    .reason-item::before { content: '· '; color: var(--text-dim); }
+
+    /* Risk warning */
+    .risk-warning {
+      background: rgba(255,69,96,0.08);
+      border: 1px solid rgba(255,69,96,0.25);
+      border-radius: 2px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .risk-icon { color: var(--red); font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+    .risk-text { font-size: 11px; color: var(--text-mid); line-height: 1.6; font-family: var(--serif); }
+
+    /* Details grid */
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .detail-item {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 10px 12px;
+    }
+    .detail-key {
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .detail-val {
+      font-size: 11px;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    /* ===== BATCH VIEW ===== */
+    .batch-file-input { display: none; }
+    .file-drop-area {
+      border: 1px dashed var(--border2);
+      border-radius: 2px;
+      padding: 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s;
+      margin-top: 10px;
+    }
+    .file-drop-area:hover { border-color: rgba(255,69,96,0.4); }
+    .file-drop-area .drop-icon { font-size: 20px; margin-bottom: 8px; color: var(--text-dim); }
+    .file-drop-area .drop-text { font-size: 10px; color: var(--text-dim); }
+
+    /* Table */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    .data-table th {
+      text-align: left;
+      font-size: 9px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 400;
+    }
+
+    .data-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-mid);
+      vertical-align: middle;
+    }
+
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: var(--surface); }
+
+    .label-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 1px;
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .label-badge.fake {
+      background: rgba(255,69,96,0.12);
+      color: var(--red);
+      border: 1px solid rgba(255,69,96,0.2);
+    }
+    .label-badge.real {
+      background: rgba(34,197,94,0.1);
+      color: var(--green);
+      border: 1px solid rgba(34,197,94,0.2);
+    }
+
+    /* ===== TASKS VIEW ===== */
+    .status-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 20px;
+    }
+
+    .status-field-row {
+      display: flex;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 16px;
+    }
+    .status-field-row:last-child { border-bottom: none; }
+    .status-field-key {
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      width: 140px;
+      flex-shrink: 0;
+    }
+    .status-field-val {
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 1px;
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .status-badge.pending { color: var(--yellow); border: 1px solid rgba(234,179,8,0.3); background: rgba(234,179,8,0.08); }
+    .status-badge.done    { color: var(--green); border: 1px solid rgba(34,197,94,0.3); background: rgba(34,197,94,0.08); }
+    .status-badge.failed  { color: var(--red); border: 1px solid rgba(255,69,96,0.3); background: rgba(255,69,96,0.08); }
+
+    /* ===== HISTORY VIEW ===== */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .filter-bar select,
+    .filter-bar input {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 7px 10px;
+      border-radius: 2px;
+      outline: none;
+    }
+    .filter-bar select:focus,
+    .filter-bar input:focus { border-color: rgba(255,69,96,0.4); }
+
+    /* Pagination */
+    .pagination {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 14px;
+      justify-content: flex-end;
+    }
+
+    .page-btn {
+      width: 30px; height: 28px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      cursor: pointer;
+      font-size: 10px;
+      color: var(--text-dim);
+      transition: all 0.15s;
+    }
+    .page-btn:hover { border-color: var(--border2); color: var(--text); }
+    .page-btn.active { background: var(--red-dim); border-color: rgba(255,69,96,0.3); color: var(--red); }
+    .page-info { font-size: 10px; color: var(--text-dim); }
+
+    /* ===== STATS VIEW ===== */
+    .stats-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 16px;
+    }
+    .kpi-label {
+      font-size: 9px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 10px;
+    }
+    .kpi-val {
+      font-size: 28px;
+      font-family: var(--display);
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .kpi-val.red { color: var(--red); }
+    .kpi-val.green { color: var(--green); }
+    .kpi-sub {
+      font-size: 9px;
+      color: var(--text-dim);
+    }
+
+    .stats-charts-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 1200px) {
+      .stats-kpi-row { grid-template-columns: repeat(2, 1fr); }
+      .stats-charts-row { grid-template-columns: 1fr; }
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: var(--text-dim);
+      font-size: 11px;
+    }
+    .empty-icon { font-size: 28px; margin-bottom: 10px; opacity: 0.4; }
+
+    /* ===== TOAST ===== */
+    #toast {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 16px;
+      border-radius: 2px;
+      font-size: 11px;
+      font-family: var(--mono);
+      min-width: 240px;
+      max-width: 340px;
+      animation: toastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: auto;
+    }
+
+    .toast-item.success {
+      background: rgba(34,197,94,0.12);
+      border: 1px solid rgba(34,197,94,0.3);
+      color: var(--green);
+    }
+    .toast-item.error {
+      background: rgba(255,69,96,0.12);
+      border: 1px solid rgba(255,69,96,0.3);
+      color: var(--red);
+    }
+    .toast-item.info {
+      background: rgba(74,158,255,0.1);
+      border: 1px solid rgba(74,158,255,0.25);
+      color: var(--blue);
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(20px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Input row helper */
+    .input-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+    .input-row .field { flex: 1; margin-bottom: 0; }
+
+    /* Separator text */
+    .sep-text {
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin: 10px 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sep-text::before, .sep-text::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* Inline tag */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 1px;
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .tag.multimodal { background: rgba(74,158,255,0.1); color: var(--blue); border: 1px solid rgba(74,158,255,0.2); }
+    .tag.text-only  { background: rgba(255,255,255,0.04); color: var(--text-dim); border: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-top">
+    <a href="../../index.html" class="back-link">&#8592; 返回平台</a>
+    <div class="module-badge">
+      <span class="module-dot-badge"></span>
+      MODULE B
+    </div>
+    <div class="sidebar-title">虚假新闻<br>检测系统</div>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-label">功能导航</div>
+    <div class="nav-sep"></div>
+    <div class="nav-item active" onclick="showView('detect')">
+      <span class="nav-num">1</span>
+      DETECT <span style="font-size:9px;color:var(--text-dim)">单条</span>
+    </div>
+    <div class="nav-item" onclick="showView('batch')">
+      <span class="nav-num">2</span>
+      BATCH <span style="font-size:9px;color:var(--text-dim)">批量</span>
+    </div>
+    <div class="nav-item" onclick="showView('tasks')">
+      <span class="nav-num">3</span>
+      TASKS <span style="font-size:9px;color:var(--text-dim)">追踪</span>
+    </div>
+    <div class="nav-item" onclick="showView('history')">
+      <span class="nav-num">4</span>
+      HISTORY <span style="font-size:9px;color:var(--text-dim)">历史</span>
+    </div>
+    <div class="nav-item" onclick="showView('stats')">
+      <span class="nav-num">5</span>
+      STATS <span style="font-size:9px;color:var(--text-dim)">统计</span>
+    </div>
+    <div class="nav-sep"></div>
+  </div>
+
+  <div class="sidebar-status">
+    <div class="status-dot-row">
+      <span class="status-dot"></span>
+      <span>API 5002 在线</span>
+    </div>
+    <div style="margin-top:6px; font-size:9px; color:var(--text-dim); opacity:0.6;">
+      FAKE NEWS DETECTOR v1.0
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-breadcrumb">
+      <span>Platform</span>
+      <span style="color:var(--border2)">›</span>
+      <span>Module B</span>
+      <span style="color:var(--border2)">›</span>
+      <span class="cur" id="breadcrumb-cur">Detect</span>
+    </div>
+    <div class="topbar-actions">
+      <span id="api-status-label" style="color:var(--text-dim)">connecting...</span>
+    </div>
+  </div>
+
+  <!-- ===== VIEW 1: DETECT ===== -->
+  <section id="view-detect" class="view active">
+    <div class="view-scroll">
+      <div class="view-header">
+        <div class="view-eyebrow">Module B · Detection</div>
+        <div class="view-title">单条新闻检测</div>
+        <div class="view-desc">输入新闻文本（必填）和图片URL（可选），系统将判断其真实性并给出详细分析报告。</div>
+      </div>
+
+      <div class="detect-layout">
+        <!-- Input Column -->
+        <div>
+          <div class="card">
+            <div class="card-title">输入内容</div>
+            <div class="field">
+              <label>新闻文本 <span style="color:var(--red)">*</span></label>
+              <textarea id="detect-text" placeholder="请输入待检测的新闻文本内容..."></textarea>
+            </div>
+            <div class="field">
+              <label>图片 URL <span style="color:var(--text-dim)">(可选，提供后启用多模态检测)</span></label>
+              <input type="text" id="detect-image" placeholder="https://example.com/image.jpg">
+            </div>
+            <button class="btn btn-primary" id="detect-btn" onclick="doDetect()">
+              <span id="detect-btn-icon">&#9654;</span>
+              <span id="detect-btn-text">开始检测</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Result Column -->
+        <div id="detect-result" class="result-panel">
+          <div class="card">
+            <div class="card-title">检测结果</div>
+            <!-- Verdict -->
+            <div class="verdict-row">
+              <div class="verdict-label" id="verdict-text">—</div>
+              <div>
+                <div id="verdict-mode" style="font-size:9px;margin-bottom:4px;"></div>
+                <div class="verdict-conf" id="verdict-conf">置信度 —</div>
+              </div>
+            </div>
+            <!-- Gauge + Radar -->
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div>
+                <div style="font-size:9px;color:var(--text-dim);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px;">置信度仪表</div>
+                <div class="chart-gauge" id="chart-gauge"></div>
+              </div>
+              <div>
+                <div style="font-size:9px;color:var(--text-dim);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px;">特征雷达</div>
+                <div class="chart-radar" id="chart-radar"></div>
+              </div>
+            </div>
+            <!-- Prob bars -->
+            <div style="margin-top:14px;">
+              <div class="prob-row">
+                <span class="prob-label">Fake</span>
+                <div class="prob-bar-bg"><div class="prob-bar-fill fake" id="bar-fake" style="width:0%"></div></div>
+                <span class="prob-val" id="val-fake">—</span>
+              </div>
+              <div class="prob-row">
+                <span class="prob-label">Real</span>
+                <div class="prob-bar-bg"><div class="prob-bar-fill real" id="bar-real" style="width:0%"></div></div>
+                <span class="prob-val" id="val-real">—</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reasons -->
+          <div class="card">
+            <div class="card-title">分析理由</div>
+            <div id="reasons-container"></div>
+          </div>
+
+          <!-- Risk Warning -->
+          <div id="risk-warning" class="risk-warning" style="display:none;">
+            <span class="risk-icon">&#9888;</span>
+            <div class="risk-text" id="risk-text"></div>
+          </div>
+
+          <!-- Details -->
+          <div class="card" style="margin-top:12px;">
+            <div class="card-title">详情字段</div>
+            <div class="details-grid" id="details-grid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== VIEW 2: BATCH ===== -->
+  <section id="view-batch" class="view">
+    <div class="view-scroll">
+      <div class="view-header">
+        <div class="view-eyebrow">Module B · Batch</div>
+        <div class="view-title">批量检测</div>
+        <div class="view-desc">每行输入一条新闻文本，或上传JSON文件，批量提交检测（最多50条）。</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">输入方式</div>
+        <div class="field">
+          <label>多行文本 (每行一条新闻)</label>
+          <textarea id="batch-text" style="min-height:160px;" placeholder="第一条新闻文本&#10;第二条新闻文本&#10;第三条新闻文本..."></textarea>
+        </div>
+        <div class="sep-text">或上传 JSON</div>
+        <div class="file-drop-area" onclick="document.getElementById('batch-file').click()">
+          <div class="drop-icon">&#128196;</div>
+          <div class="drop-text">点击上传 JSON 文件 (格式: [{text:"..."}, ...])</div>
+          <div id="batch-filename" style="margin-top:6px;font-size:9px;color:var(--red);"></div>
+        </div>
+        <input type="file" id="batch-file" class="batch-file-input" accept=".json" onchange="loadBatchFile(event)">
+        <div style="margin-top:14px;display:flex;gap:10px;align-items:center;">
+          <button class="btn btn-primary" id="batch-btn" onclick="doBatch()">
+            <span id="batch-btn-icon">&#9654;</span>
+            <span id="batch-btn-text">批量检测</span>
+          </button>
+          <button class="btn btn-outline" id="export-btn" onclick="exportCSV()" style="display:none;">
+            &#8595; 导出 CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="card" id="batch-result-card" style="display:none;">
+        <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;">
+          <span>检测结果</span>
+          <span id="batch-count" style="color:var(--text-dim);"></span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table" id="batch-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Result ID</th>
+                <th>Label</th>
+                <th>Confidence</th>
+                <th>Fake Prob</th>
+                <th>Modal</th>
+              </tr>
+            </thead>
+            <tbody id="batch-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== VIEW 3: TASKS ===== -->
+  <section id="view-tasks" class="view">
+    <div class="view-scroll">
+      <div class="view-header">
+        <div class="view-eyebrow">Module B · Tasks</div>
+        <div class="view-title">任务追踪</div>
+        <div class="view-desc">输入任务ID查询批量检测任务的执行状态。</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">查询任务</div>
+        <div class="input-row">
+          <div class="field">
+            <label>Task ID</label>
+            <input type="text" id="task-id-input" placeholder="输入 task_id...">
+          </div>
+          <button class="btn btn-primary" style="margin-bottom:14px;" onclick="queryTask()">查询</button>
+        </div>
+      </div>
+
+      <div id="task-result-card" style="display:none;">
+        <div class="status-card">
+          <div class="card-title" style="margin-bottom:16px;">任务状态</div>
+          <div class="status-field-row">
+            <span class="status-field-key">Task ID</span>
+            <span class="status-field-val" id="task-id-val">—</span>
+          </div>
+          <div class="status-field-row">
+            <span class="status-field-key">Task Type</span>
+            <span class="status-field-val" id="task-type-val">—</span>
+          </div>
+          <div class="status-field-row">
+            <span class="status-field-key">Status</span>
+            <span class="status-field-val" id="task-status-val">—</span>
+          </div>
+          <div class="status-field-row">
+            <span class="status-field-key">Created At</span>
+            <span class="status-field-val" id="task-created-val">—</span>
+          </div>
+          <div class="status-field-row" id="task-extra-row" style="display:none;">
+            <span class="status-field-key">Extra</span>
+            <span class="status-field-val" id="task-extra-val" style="font-size:10px;word-break:break-all;">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== VIEW 4: HISTORY ===== -->
+  <section id="view-history" class="view">
+    <div class="view-scroll">
+      <div class="view-header">
+        <div class="view-eyebrow">Module B · History</div>
+        <div class="view-title">历史记录</div>
+        <div class="view-desc">查看所有检测历史，支持按标签筛选和删除操作。</div>
+      </div>
+
+      <div class="filter-bar">
+        <select id="hist-label-filter" onchange="loadHistory(1)">
+          <option value="">全部标签</option>
+          <option value="fake">Fake</option>
+          <option value="real">Real</option>
+        </select>
+        <input type="text" id="hist-date-from" placeholder="开始日期 YYYY-MM-DD" style="width:160px;" onchange="loadHistory(1)">
+        <input type="text" id="hist-date-to" placeholder="结束日期 YYYY-MM-DD" style="width:160px;" onchange="loadHistory(1)">
+        <button class="btn btn-outline" onclick="loadHistory(1)">&#8635; 刷新</button>
+      </div>
+
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div style="overflow-x:auto;">
+          <table class="data-table" id="hist-table">
+            <thead>
+              <tr>
+                <th>Result ID</th>
+                <th>Label</th>
+                <th>Confidence</th>
+                <th>Created At</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="hist-tbody">
+              <tr><td colspan="5"><div class="empty-state"><div class="empty-icon">&#128202;</div>加载中...</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="pagination" id="hist-pagination"></div>
+    </div>
+  </section>
+
+  <!-- ===== VIEW 5: STATS ===== -->
+  <section id="view-stats" class="view">
+    <div class="view-scroll">
+      <div class="view-header">
+        <div class="view-eyebrow">Module B · Statistics</div>
+        <div class="view-title">统计分析</div>
+        <div class="view-desc">检测数据的综合统计视图，实时反映系统运行状况。</div>
+      </div>
+
+      <div class="stats-kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-label">总检测数</div>
+          <div class="kpi-val" id="kpi-total">—</div>
+          <div class="kpi-sub">Total Records</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">虚假新闻</div>
+          <div class="kpi-val red" id="kpi-fake">—</div>
+          <div class="kpi-sub">Fake Count</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">真实新闻</div>
+          <div class="kpi-val green" id="kpi-real">—</div>
+          <div class="kpi-sub">Real Count</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">虚假率</div>
+          <div class="kpi-val red" id="kpi-rate">—</div>
+          <div class="kpi-sub">Fake Rate</div>
+        </div>
+      </div>
+
+      <div class="stats-charts-row">
+        <div class="card">
+          <div class="card-title">标签分布</div>
+          <div class="chart-pie" id="chart-pie"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">模态分布</div>
+          <div class="chart-bar" id="chart-bar"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">7天趋势</div>
+          <div class="chart-line" id="chart-line"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+  const API_BASE = 'http://localhost:5002/api/v1/fakenews';
+
+  // ===== API =====
+  async function api(method, path, body) {
+    const opts = {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+    };
+    if (body !== undefined) opts.body = JSON.stringify(body);
+    const res = await fetch(API_BASE + path, opts);
+    const json = await res.json();
+    if (!res.ok || (json.code !== undefined && json.code !== 0)) {
+      throw new Error(json.message || json.error || `HTTP ${res.status}`);
+    }
+    return json.data !== undefined ? json.data : json;
+  }
+
+  // Check API health on load
+  async function checkApiStatus() {
+    try {
+      await fetch(API_BASE + '/stats', { method: 'GET', signal: AbortSignal.timeout(3000) });
+      document.getElementById('api-status-label').textContent = 'API 在线';
+      document.getElementById('api-status-label').style.color = 'var(--green)';
+    } catch {
+      document.getElementById('api-status-label').textContent = 'API 离线';
+      document.getElementById('api-status-label').style.color = 'var(--red)';
+    }
+  }
+
+  // ===== VIEW SWITCHING =====
+  const VIEW_NAMES = {
+    detect: 'Detect',
+    batch: 'Batch',
+    tasks: 'Tasks',
+    history: 'History',
+    stats: 'Stats',
+  };
+
+  function showView(id) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+    document.getElementById('view-' + id).classList.add('active');
+    // Highlight nav
+    document.querySelectorAll('.nav-item').forEach(n => {
+      if (n.getAttribute('onclick') && n.getAttribute('onclick').includes("'" + id + "'")) {
+        n.classList.add('active');
+      }
+    });
+
+    document.getElementById('breadcrumb-cur').textContent = VIEW_NAMES[id] || id;
+
+    if (id === 'history') loadHistory(1);
+    if (id === 'stats') loadStats();
+  }
+
+  // ===== TOAST =====
+  function showToast(msg, type = 'info') {
+    const container = document.getElementById('toast');
+    const el = document.createElement('div');
+    el.className = 'toast-item ' + type;
+    const icon = type === 'success' ? '&#10003;' : type === 'error' ? '&#10007;' : '&#9432;';
+    el.innerHTML = `<span>${icon}</span><span>${msg}</span>`;
+    container.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateX(20px)';
+      el.style.transition = 'all 0.3s ease';
+      setTimeout(() => el.remove(), 300);
+    }, 3000);
+  }
+
+  // ===== VIEW 1: DETECT =====
+  let gaugeChart, radarChart;
+
+  async function doDetect() {
+    const text = document.getElementById('detect-text').value.trim();
+    if (!text) { showToast('请输入新闻文本', 'error'); return; }
+
+    const imageUrl = document.getElementById('detect-image').value.trim();
+    const btn = document.getElementById('detect-btn');
+    const btnIcon = document.getElementById('detect-btn-icon');
+    const btnText = document.getElementById('detect-btn-text');
+
+    btn.disabled = true;
+    btnIcon.innerHTML = '<div class="spinner"></div>';
+    btnText.textContent = '检测中...';
+
+    try {
+      const payload = { text };
+      if (imageUrl) payload.image_url = imageUrl;
+      const data = await api('POST', '/detect', payload);
+      renderDetectResult(data);
+      showToast('检测完成', 'success');
+    } catch (e) {
+      showToast('检测失败: ' + e.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btnIcon.innerHTML = '&#9654;';
+      btnText.textContent = '开始检测';
+    }
+  }
+
+  function renderDetectResult(data) {
+    document.getElementById('detect-result').classList.add('visible');
+
+    const label = (data.label || 'unknown').toLowerCase();
+    const isFake = label === 'fake';
+    const conf = typeof data.confidence === 'number' ? data.confidence : 0;
+    const fakePct = typeof data.fake_prob === 'number' ? data.fake_prob : 0;
+    const realPct = typeof data.real_prob === 'number' ? data.real_prob : 0;
+    const isMultimodal = data.modal_status === 'multimodal';
+
+    // Verdict
+    const verdictEl = document.getElementById('verdict-text');
+    verdictEl.textContent = label.toUpperCase();
+    verdictEl.className = 'verdict-label ' + (isFake ? 'fake' : 'real');
+    document.getElementById('verdict-conf').textContent = `置信度 ${(conf * 100).toFixed(1)}%`;
+    document.getElementById('verdict-mode').innerHTML =
+      isMultimodal
+        ? '<span class="tag multimodal">MULTIMODAL</span>'
+        : '<span class="tag text-only">TEXT ONLY</span>';
+
+    // Prob bars
+    document.getElementById('bar-fake').style.width = (fakePct * 100).toFixed(1) + '%';
+    document.getElementById('bar-real').style.width = (realPct * 100).toFixed(1) + '%';
+    document.getElementById('val-fake').textContent = (fakePct * 100).toFixed(1) + '%';
+    document.getElementById('val-real').textContent = (realPct * 100).toFixed(1) + '%';
+
+    // Gauge chart
+    const gaugeEl = document.getElementById('chart-gauge');
+    if (gaugeChart) gaugeChart.dispose();
+    gaugeChart = echarts.init(gaugeEl, null, { renderer: 'canvas' });
+    const gaugeColor = isFake ? '#ff4560' : '#22c55e';
+    gaugeChart.setOption({
+      backgroundColor: 'transparent',
+      series: [{
+        type: 'gauge',
+        startAngle: 200,
+        endAngle: -20,
+        min: 0, max: 1,
+        splitNumber: 4,
+        radius: '88%',
+        axisLine: {
+          lineStyle: {
+            width: 10,
+            color: [[conf, gaugeColor], [1, 'rgba(255,255,255,0.06)']],
+          }
+        },
+        pointer: { itemStyle: { color: gaugeColor } },
+        axisTick: { show: false },
+        splitLine: { show: false },
+        axisLabel: { show: false },
+        detail: {
+          valueAnimation: true,
+          formatter: v => (v * 100).toFixed(0) + '%',
+          color: gaugeColor,
+          fontSize: 18,
+          fontFamily: "'IBM Plex Mono', monospace",
+        },
+        data: [{ value: conf, name: '' }],
+      }]
+    });
+
+    // Radar chart
+    const fs = data.feature_scores || {};
+    const radarEl = document.getElementById('chart-radar');
+    if (radarChart) radarChart.dispose();
+    radarChart = echarts.init(radarEl, null, { renderer: 'canvas' });
+    const ts  = fs.text_score           || 0;
+    const is_ = isMultimodal ? (fs.image_score || 0) : 0;
+    const ss  = fs.shared_score         || 0;
+    const sts = fs.specific_text_score  || 0;
+    const sis = isMultimodal ? (fs.specific_image_score || 0) : 0;
+    radarChart.setOption({
+      backgroundColor: 'transparent',
+      radar: {
+        indicator: [
+          { name: 'Text',    max: 1 },
+          { name: 'Image',   max: 1 },
+          { name: 'Shared',  max: 1 },
+          { name: 'Sp.Text', max: 1 },
+          { name: 'Sp.Img',  max: 1 },
+        ],
+        splitNumber: 3,
+        axisName: { color: '#5a6a8a', fontSize: 9 },
+        splitLine: { lineStyle: { color: 'rgba(255,255,255,0.05)' } },
+        splitArea: { show: false },
+        axisLine: { lineStyle: { color: 'rgba(255,255,255,0.06)' } },
+      },
+      series: [{
+        type: 'radar',
+        data: [{ value: [ts, is_, ss, sts, sis], name: 'Scores' }],
+        lineStyle: { color: gaugeColor, width: 1.5 },
+        areaStyle: { color: gaugeColor + '22' },
+        itemStyle: { color: gaugeColor },
+        symbol: 'circle', symbolSize: 4,
+      }]
+    });
+
+    // Reasons
+    const reasonsEl = document.getElementById('reasons-container');
+    reasonsEl.innerHTML = '';
+    const blocks = [
+      { key: 'fake_reasons',       title: 'Fake Reasons',       color: 'var(--red)' },
+      { key: 'real_reasons',       title: 'Real Reasons',       color: 'var(--green)' },
+      { key: 'uncertain_factors',  title: 'Uncertain Factors',  color: 'var(--yellow)' },
+    ];
+    blocks.forEach(b => {
+      const items = data[b.key] || [];
+      if (!items.length) return;
+      const div = document.createElement('div');
+      div.className = 'reasons-block';
+      div.innerHTML = `
+        <div class="reasons-toggle" onclick="toggleReasons(this)" style="border-left:2px solid ${b.color}">
+          <span>${b.title} (${items.length})</span>
+          <span class="arrow">&#9660;</span>
+        </div>
+        <div class="reasons-body">
+          ${items.map(r => `<div class="reason-item">${r}</div>`).join('')}
+        </div>`;
+      reasonsEl.appendChild(div);
+    });
+
+    // Risk warning
+    const riskEl = document.getElementById('risk-warning');
+    const riskText = document.getElementById('risk-text');
+    if (isFake && data.risk_warning) {
+      riskEl.style.display = 'flex';
+      riskText.textContent = data.risk_warning;
+    } else {
+      riskEl.style.display = 'none';
+    }
+
+    // Details
+    const detailsEl = document.getElementById('details-grid');
+    const details = data.details || {};
+    const fields = Object.entries(details);
+    if (fields.length === 0) {
+      detailsEl.innerHTML = '<div style="color:var(--text-dim);font-size:11px;">无详情数据</div>';
+    } else {
+      detailsEl.innerHTML = fields.map(([k, v]) => `
+        <div class="detail-item">
+          <div class="detail-key">${k}</div>
+          <div class="detail-val">${v !== null && v !== undefined ? v : '—'}</div>
+        </div>`).join('');
+    }
+  }
+
+  function toggleReasons(el) {
+    el.classList.toggle('open');
+    el.nextElementSibling.classList.toggle('open');
+  }
+
+  // ===== VIEW 2: BATCH =====
+  let batchData = [];
+
+  function loadBatchFile(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    document.getElementById('batch-filename').textContent = file.name;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (Array.isArray(parsed)) {
+          const texts = parsed.map(item => item.text || '').filter(Boolean);
+          document.getElementById('batch-text').value = texts.join('\n');
+          showToast(`已加载 ${texts.length} 条`, 'success');
+        } else {
+          showToast('JSON格式错误，应为数组', 'error');
+        }
+      } catch {
+        showToast('JSON 解析失败', 'error');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  async function doBatch() {
+    const raw = document.getElementById('batch-text').value.trim();
+    if (!raw) { showToast('请输入新闻文本', 'error'); return; }
+    const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+    if (lines.length > 50) { showToast('最多支持50条', 'error'); return; }
+
+    const btn = document.getElementById('batch-btn');
+    const btnIcon = document.getElementById('batch-btn-icon');
+    const btnText = document.getElementById('batch-btn-text');
+    btn.disabled = true;
+    btnIcon.innerHTML = '<div class="spinner"></div>';
+    btnText.textContent = '检测中...';
+
+    try {
+      const payload = { items: lines.map(text => ({ text })) };
+      const data = await api('POST', '/detect/batch', payload);
+      batchData = Array.isArray(data) ? data : (data.results || []);
+      renderBatchTable(batchData);
+      document.getElementById('export-btn').style.display = '';
+      showToast(`完成 ${batchData.length} 条检测`, 'success');
+    } catch (e) {
+      showToast('批量检测失败: ' + e.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btnIcon.innerHTML = '&#9654;';
+      btnText.textContent = '批量检测';
+    }
+  }
+
+  function renderBatchTable(results) {
+    const card = document.getElementById('batch-result-card');
+    card.style.display = '';
+    document.getElementById('batch-count').textContent = `共 ${results.length} 条`;
+    const tbody = document.getElementById('batch-tbody');
+    if (!results.length) {
+      tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state">无结果</div></td></tr>';
+      return;
+    }
+    tbody.innerHTML = results.map((r, i) => {
+      const label = (r.label || 'unknown').toLowerCase();
+      const isFake = label === 'fake';
+      const modal = r.modal_status || 'text_only';
+      return `<tr>
+        <td style="color:var(--text-dim)">${i + 1}</td>
+        <td style="color:var(--text);font-size:10px;">${r.result_id || '—'}</td>
+        <td><span class="label-badge ${isFake ? 'fake' : 'real'}">${label.toUpperCase()}</span></td>
+        <td>${r.confidence !== undefined ? (r.confidence * 100).toFixed(1) + '%' : '—'}</td>
+        <td>${r.fake_prob !== undefined ? (r.fake_prob * 100).toFixed(1) + '%' : '—'}</td>
+        <td><span class="tag ${modal === 'multimodal' ? 'multimodal' : 'text-only'}">${modal}</span></td>
+      </tr>`;
+    }).join('');
+  }
+
+  function exportCSV() {
+    if (!batchData.length) { showToast('无数据可导出', 'error'); return; }
+    const headers = ['result_id', 'label', 'confidence', 'fake_prob', 'real_prob', 'modal_status'];
+    const rows = batchData.map(r =>
+      headers.map(h => {
+        const v = r[h];
+        if (v === null || v === undefined) return '';
+        if (typeof v === 'number') return v.toFixed(4);
+        return '"' + String(v).replace(/"/g, '""') + '"';
+      }).join(',')
+    );
+    const csv = [headers.join(','), ...rows].join('\n');
+    const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'fakenews_batch_' + Date.now() + '.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('CSV 导出成功', 'success');
+  }
+
+  // ===== VIEW 3: TASKS =====
+  async function queryTask() {
+    const id = document.getElementById('task-id-input').value.trim();
+    if (!id) { showToast('请输入Task ID', 'error'); return; }
+    try {
+      const data = await api('GET', '/tasks/' + encodeURIComponent(id));
+      document.getElementById('task-result-card').style.display = '';
+      document.getElementById('task-id-val').textContent = data.task_id || id;
+      document.getElementById('task-type-val').textContent = data.task_type || '—';
+
+      const status = (data.status || 'unknown').toLowerCase();
+      const statusEl = document.getElementById('task-status-val');
+      const cls = status === 'done' || status === 'completed' ? 'done'
+                : status === 'failed' ? 'failed' : 'pending';
+      statusEl.innerHTML = `<span class="status-badge ${cls}">${status}</span>`;
+      document.getElementById('task-created-val').textContent = data.created_at
+        ? new Date(data.created_at).toLocaleString('zh-CN') : '—';
+
+      const extra = { ...data };
+      ['task_id', 'task_type', 'status', 'created_at'].forEach(k => delete extra[k]);
+      if (Object.keys(extra).length) {
+        document.getElementById('task-extra-row').style.display = '';
+        document.getElementById('task-extra-val').textContent = JSON.stringify(extra, null, 2);
+      }
+    } catch (e) {
+      showToast('查询失败: ' + e.message, 'error');
+    }
+  }
+
+  // ===== VIEW 4: HISTORY =====
+  let histPage = 1;
+  const HIST_PAGE_SIZE = 20;
+
+  async function loadHistory(page = 1) {
+    histPage = page;
+    const label = document.getElementById('hist-label-filter').value;
+    const dateFrom = document.getElementById('hist-date-from').value;
+    const dateTo = document.getElementById('hist-date-to').value;
+
+    let params = `?page=${page}&page_size=${HIST_PAGE_SIZE}`;
+    if (label) params += `&label=${label}`;
+    if (dateFrom) params += `&date_from=${dateFrom}`;
+    if (dateTo) params += `&date_to=${dateTo}`;
+
+    const tbody = document.getElementById('hist-tbody');
+    tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state">加载中...</div></td></tr>';
+
+    try {
+      const data = await api('GET', '/history' + params);
+      const items = Array.isArray(data) ? data : (data.items || data.results || []);
+      const total = data.total || items.length;
+
+      if (!items.length) {
+        tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><div class="empty-icon">&#128203;</div>暂无记录</div></td></tr>';
+      } else {
+        tbody.innerHTML = items.map(r => {
+          const label = (r.label || 'unknown').toLowerCase();
+          const isFake = label === 'fake';
+          return `<tr>
+            <td style="font-size:10px;color:var(--text)">${r.result_id || '—'}</td>
+            <td><span class="label-badge ${isFake ? 'fake' : 'real'}">${label.toUpperCase()}</span></td>
+            <td>${r.confidence !== undefined ? (r.confidence * 100).toFixed(1) + '%' : '—'}</td>
+            <td style="color:var(--text-dim)">${r.created_at ? new Date(r.created_at).toLocaleString('zh-CN') : '—'}</td>
+            <td>
+              <button class="btn btn-ghost" onclick="deleteItem('${r.result_id}')">删除</button>
+            </td>
+          </tr>`;
+        }).join('');
+      }
+
+      renderPagination(total, page);
+    } catch (e) {
+      tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state" style="color:var(--red)">加载失败: ${e.message}</div></td></tr>`;
+    }
+  }
+
+  function renderPagination(total, currentPage) {
+    const totalPages = Math.max(1, Math.ceil(total / HIST_PAGE_SIZE));
+    const el = document.getElementById('hist-pagination');
+    if (totalPages <= 1) { el.innerHTML = ''; return; }
+
+    let html = `<span class="page-info">共 ${total} 条</span>`;
+    html += `<div class="page-btn" onclick="loadHistory(${Math.max(1, currentPage - 1)})">&#8249;</div>`;
+    for (let p = 1; p <= totalPages; p++) {
+      if (p === 1 || p === totalPages || Math.abs(p - currentPage) <= 2) {
+        html += `<div class="page-btn${p === currentPage ? ' active' : ''}" onclick="loadHistory(${p})">${p}</div>`;
+      } else if (Math.abs(p - currentPage) === 3) {
+        html += `<span style="color:var(--text-dim);font-size:10px;">...</span>`;
+      }
+    }
+    html += `<div class="page-btn" onclick="loadHistory(${Math.min(totalPages, currentPage + 1)})">&#8250;</div>`;
+    el.innerHTML = html;
+  }
+
+  async function deleteItem(resultId) {
+    if (!confirm(`确认删除记录 ${resultId} ?`)) return;
+    try {
+      await api('DELETE', '/history/' + encodeURIComponent(resultId));
+      showToast('删除成功', 'success');
+      loadHistory(histPage);
+    } catch (e) {
+      showToast('删除失败: ' + e.message, 'error');
+    }
+  }
+
+  // ===== VIEW 5: STATS =====
+  let pieChart, barChart, lineChart;
+
+  async function loadStats() {
+    try {
+      const data = await api('GET', '/stats');
+      renderStatsKPIs(data);
+      renderStatsCharts(data);
+    } catch (e) {
+      showToast('统计加载失败: ' + e.message, 'error');
+    }
+  }
+
+  function renderStatsKPIs(data) {
+    const total = data.total || 0;
+    const fake  = data.fake_count || 0;
+    const real  = data.real_count || 0;
+    const rate  = total > 0 ? ((fake / total) * 100).toFixed(1) + '%' : '—';
+
+    document.getElementById('kpi-total').textContent = total;
+    document.getElementById('kpi-fake').textContent  = fake;
+    document.getElementById('kpi-real').textContent  = real;
+    document.getElementById('kpi-rate').textContent  = rate;
+  }
+
+  function renderStatsCharts(data) {
+    // Pie chart
+    const pieEl = document.getElementById('chart-pie');
+    if (pieChart) pieChart.dispose();
+    pieChart = echarts.init(pieEl, null, { renderer: 'canvas' });
+    pieChart.setOption({
+      backgroundColor: 'transparent',
+      tooltip: { trigger: 'item', formatter: '{b}: {c} ({d}%)' },
+      legend: {
+        bottom: '2%',
+        textStyle: { color: '#5a6a8a', fontSize: 10, fontFamily: "'IBM Plex Mono', monospace" },
+      },
+      series: [{
+        type: 'pie',
+        radius: ['40%', '68%'],
+        center: ['50%', '45%'],
+        data: [
+          { value: data.fake_count || 0, name: 'Fake', itemStyle: { color: '#ff4560' } },
+          { value: data.real_count || 0, name: 'Real', itemStyle: { color: '#22c55e' } },
+        ],
+        label: { show: false },
+        emphasis: { itemStyle: { shadowBlur: 10, shadowOffsetX: 0, shadowColor: 'rgba(0,0,0,0.5)' } },
+      }]
+    });
+
+    // Bar chart (modal distribution)
+    const modal = data.modal_distribution || {};
+    const barEl = document.getElementById('chart-bar');
+    if (barChart) barChart.dispose();
+    barChart = echarts.init(barEl, null, { renderer: 'canvas' });
+    barChart.setOption({
+      backgroundColor: 'transparent',
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+      xAxis: {
+        type: 'category',
+        data: ['Text Only', 'Multimodal'],
+        axisLine: { lineStyle: { color: 'rgba(255,255,255,0.08)' } },
+        axisLabel: { color: '#5a6a8a', fontSize: 9, fontFamily: "'IBM Plex Mono', monospace" },
+      },
+      yAxis: {
+        type: 'value',
+        splitLine: { lineStyle: { color: 'rgba(255,255,255,0.05)' } },
+        axisLabel: { color: '#5a6a8a', fontSize: 9 },
+      },
+      series: [{
+        type: 'bar',
+        data: [
+          { value: modal.text_only || 0, itemStyle: { color: '#4a9eff', borderRadius: [2, 2, 0, 0] } },
+          { value: modal.multimodal || 0, itemStyle: { color: '#a78bfa', borderRadius: [2, 2, 0, 0] } },
+        ],
+        barWidth: '36%',
+      }]
+    });
+
+    // Line chart (daily trend)
+    const trend = data.daily_trend || [];
+    const lineEl = document.getElementById('chart-line');
+    if (lineChart) lineChart.dispose();
+    lineChart = echarts.init(lineEl, null, { renderer: 'canvas' });
+    const dates = trend.map(d => d.date || '');
+    const counts = trend.map(d => d.count || 0);
+    lineChart.setOption({
+      backgroundColor: 'transparent',
+      tooltip: { trigger: 'axis' },
+      xAxis: {
+        type: 'category',
+        data: dates,
+        axisLine: { lineStyle: { color: 'rgba(255,255,255,0.08)' } },
+        axisLabel: { color: '#5a6a8a', fontSize: 8, fontFamily: "'IBM Plex Mono', monospace", rotate: 30 },
+      },
+      yAxis: {
+        type: 'value',
+        splitLine: { lineStyle: { color: 'rgba(255,255,255,0.05)' } },
+        axisLabel: { color: '#5a6a8a', fontSize: 9 },
+      },
+      series: [{
+        type: 'line',
+        data: counts,
+        smooth: true,
+        lineStyle: { color: '#ff4560', width: 2 },
+        itemStyle: { color: '#ff4560' },
+        areaStyle: { color: 'rgba(255,69,96,0.08)' },
+        symbol: 'circle', symbolSize: 5,
+      }]
+    });
+  }
+
+  // ===== INIT =====
+  checkApiStatus();
+  showView('detect');
+  // Preload stats silently
+  setTimeout(loadStats, 500);
+</script>
+</body>
+</html>

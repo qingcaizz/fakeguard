@@ -132,3 +132,42 @@ python app.py  # 监听 http://0.0.0.0:5001
 
 **遗留问题：**
 - [ ] 前端 index.html 当前使用纯本地 Mock 数据，需接入后端 API（修改 JS 函数调用 fetch）
+
+---
+
+### 2026-03-13 模块B [节点2] Mock检测服务TDD完成
+- 先写8个单元测试（test_mock_detect.py），确认ModuleNotFoundError失败
+- 实现services/mock_detect.py：确定性hash，fake_prob+real_prob=1，text_only模式image字段为None
+- 8个测试全部通过，已提交
+
+### 2026-03-13 模块B [任务3] 检测接口TDD完成
+- TDD：先写8个集成测试，确认404失败后实现detect.py
+- POST /detect（单条）和POST /detect/batch（批量最多50条）
+- modal_status自动判断（有image=multimodal，无=text_only）
+- 8个测试全部通过
+
+### 2026-03-13 模块B [任务4] 任务/结果/历史接口TDD完成
+- TDD：先写10个集成测试，确认失败后实现tasks.py/results.py/history.py
+- GET /tasks/{id}，GET /results/{id}（单条/批量自适应），GET /history（分页+筛选），DELETE /history/{id}（逻辑删除）
+- 关键技术决策：create_app时将db注入app.extensions，解决测试mock作用域泄漏问题
+- 10个测试全部通过，26个测试总计全部通过
+
+### 2026-03-13 模块B [节点3] 统计接口TDD完成，全量测试通过
+- TDD：先写4个统计接口测试，确认失败后实现blueprints/stats.py
+- GET /stats：total/fake_count/real_count/modal_distribution/daily_trend(7天)
+- 全量pytest通过（共30个测试），无真实MongoDB依赖
+
+### 2026-03-13 模块B [节点4] 前端单文件HTML创建
+- 创建 tools/fakenews/index.html（1789行，57KB）
+- 5个视图全部实现：detect/batch/tasks/history/stats
+- 设计体系与模块A完全一致：深色科技感主题，IBM Plex Mono + Playfair Display + Noto Serif SC字体
+- ECharts 5集成：仪表盘（置信度）+ 雷达图（特征分）+ 饼图 + 柱状图 + 折线图共5个图表
+
+### 2026-03-13 模块B [节点5] 前端功能确认
+- detect视图：文本+图片URL输入，仪表盘/雷达图/进度条/折叠理由块/风险警告/详情卡片
+- batch视图：多行文本或JSON文件上传，检测后表格展示，CSV导出
+- tasks视图：task_id查询，状态卡片显示（pending/done/failed角标）
+- history视图：label/日期筛选，分页表格，逻辑删除
+- stats视图：4个KPI卡片，pie/bar/line三图表，进入时自动loadStats()
+- API BASE：http://localhost:5002/api/v1/fakenews，api()函数统一封装
+- toast通知：成功绿/错误红/信息蓝，3秒自动消失
