@@ -59,15 +59,22 @@ def test_reasons_structure():
 def test_risk_warning_for_fake():
     """label=fake时risk_warning不为None，label=real时为None。"""
     from services.mock_detect import detect_news
-    # 找一个fake的输入
-    for seed in ["造假新闻内容abc", "fake_seed_xyz", "虚假信息传播test"]:
+    found_fake = False
+    for seed in ["造假新闻内容abc", "fake_seed_xyz", "虚假信息传播test", "abc123", "xyz789", "test001"]:
         r = detect_news(seed)
         if r["label"] == "fake":
             assert r["risk_warning"] is not None
+            found_fake = True
             break
-    # 找一个real的输入
-    for seed in ["真实新闻内容def", "real_seed_123", "可靠信息来源ghi"]:
+    else:
+        pytest.fail("未能找到产生fake标签的测试输入，请更新seed列表")
+
+    found_real = False
+    for seed in ["真实新闻内容def", "real_seed_123", "可靠信息来源ghi", "def456", "uvw000", "test002"]:
         r = detect_news(seed)
         if r["label"] == "real":
             assert r["risk_warning"] is None
+            found_real = True
             break
+    else:
+        pytest.fail("未能找到产生real标签的测试输入，请更新seed列表")

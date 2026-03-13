@@ -58,7 +58,7 @@ def detect_news(text: str, modal_status: str = "text_only") -> dict:
     label = ["fake", "real"][h % 2]
     fake_prob = round(0.15 + (h % 700) / 1000, 4)
     real_prob = round(1 - fake_prob, 4)
-    confidence = round(0.55 + (h % 450) / 1000, 4)
+    confidence = round(0.55 + (h % 441) / 1000, 4)
 
     text_score = round(0.3 + (h % 600) / 1000, 4)
     shared_score = round(0.3 + ((h >> 4) % 600) / 1000, 4)
