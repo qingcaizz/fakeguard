@@ -6,6 +6,7 @@
 <title>财务舞弊识别系统 | Financial Fraud Detection</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Serif+SC:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 /* ===== CSS变量 ===== */
 :root {
@@ -996,6 +997,8 @@ body {
     </div>
   </div>
 
+  <a href="http://localhost:8080/index.html" target="_blank" style="color:var(--accent-gold);text-decoration:none;font-size:12px;white-space:nowrap;opacity:0.8;">← 返回平台</a>
+
   <nav class="nav">
     <button class="nav-btn active" onclick="switchView('reports')">REPORTS</button>
     <button class="nav-btn" onclick="switchView('preprocess')">PREPROCESS</button>
@@ -1150,6 +1153,19 @@ body {
           <span>上传财务指标</span>
           <button class="btn btn-gold" style="padding:4px 12px;font-size:10px" onclick="submitIndicators()">提交指标</button>
         </div>
+
+        <!-- Excel 上传区 -->
+        <div id="xlsx-upload-area" style="border:1px dashed var(--accent-gold-border);border-radius:4px;padding:14px;margin-bottom:14px;text-align:center;cursor:pointer;transition:background 0.2s"
+             onclick="document.getElementById('xlsx-file-input').click()"
+             ondragover="event.preventDefault();this.style.background='rgba(180,140,60,0.1)'"
+             ondragleave="this.style.background=''"
+             ondrop="event.preventDefault();this.style.background='';handleXlsxDrop(event)">
+          <div style="font-size:20px;margin-bottom:6px">📊</div>
+          <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted)">点击或拖拽 Excel 文件（.xlsx/.xls）</div>
+          <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);margin-top:4px">自动解析并填充指标字段</div>
+          <input type="file" id="xlsx-file-input" accept=".xlsx,.xls" style="display:none" onchange="handleXlsxFile(this.files[0])">
+        </div>
+        <div id="xlsx-parse-result" style="display:none;font-family:var(--font-mono);font-size:10px;margin-bottom:10px;padding:8px;border-radius:4px;background:rgba(0,200,100,0.08);color:var(--success)"></div>
 
         <!-- 指标分组：盈利能力 -->
         <div class="indicators-group">
@@ -1357,15 +1373,15 @@ body {
           <label class="form-label" style="display:block;margin-bottom:4px">章节类型</label>
           <div class="checkbox-group">
             <label class="checkbox-item">
-              <input type="checkbox" name="logic-chapters" value="mda" checked>
+              <input type="checkbox" name="logic-chapters" value="MD&A" checked>
               MD&A
             </label>
             <label class="checkbox-item">
-              <input type="checkbox" name="logic-chapters" value="audit_opinion" checked>
+              <input type="checkbox" name="logic-chapters" value="审计意见" checked>
               审计意见
             </label>
             <label class="checkbox-item">
-              <input type="checkbox" name="logic-chapters" value="important_matters">
+              <input type="checkbox" name="logic-chapters" value="重要事项">
               重要事项
             </label>
           </div>
@@ -1562,6 +1578,18 @@ body {
   </div>
 </div>
 
+<!-- ===== 财报详情弹窗 ===== -->
+<div class="modal-overlay" id="reportDetailModal">
+  <div class="modal">
+    <div class="modal-title">财报详情</div>
+    <button class="modal-close" onclick="document.getElementById('reportDetailModal').classList.remove('open')">×</button>
+    <div class="modal-grid" id="reportDetailContent" style="grid-template-columns:1fr;gap:8px"></div>
+    <div class="modal-footer">
+      <button class="btn btn-gold" onclick="document.getElementById('reportDetailModal').classList.remove('open')">关闭</button>
+    </div>
+  </div>
+</div>
+
 <!-- ===== Toast容器 ===== -->
 <div id="toast-container"></div>
 
@@ -1698,7 +1726,7 @@ async function loadReports(filters = {}) {
         if (filters.code) params.append('security_code', filters.code);
         if (filters.industry) params.append('industry_type', filters.industry);
         const data = await api('/reports?' + params.toString());
-        allReports = Array.isArray(data) ? data : (data.reports || data.list || []);
+        allReports = Array.isArray(data) ? data : (data.items || data.reports || data.list || []);
         renderReportsTable(allReports);
     } catch (e) {
         toast('加载财报失败: ' + e.message, 'error');
@@ -1721,8 +1749,8 @@ function renderReportsTable(reports) {
             <td>${renderStatusBadge(r)}</td>
             <td>
                 <div class="btn-group">
-                    <button class="btn btn-gold" style="padding:3px 8px;font-size:10px" onclick="viewReport(${r.id})">详情</button>
-                    <button class="btn btn-danger" style="padding:3px 8px;font-size:10px" onclick="deleteReport(${r.id})">删除</button>
+                    <button class="btn btn-gold" style="padding:3px 8px;font-size:10px" onclick="viewReport('${r.report_id || r.id}')">详情</button>
+                    <button class="btn btn-danger" style="padding:3px 8px;font-size:10px" onclick="deleteReport('${r.report_id || r.id}')">删除</button>
                 </div>
             </td>
         </tr>
@@ -1747,7 +1775,25 @@ function searchReports() {
 }
 
 async function viewReport(id) {
-    toast(`查看财报 #${id}`, 'info');
+    try {
+        const data = await api(`/reports/${id}`);
+        const r = data.data || data.report || data;
+        const content = document.getElementById('reportDetailContent');
+        content.innerHTML = `
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <div><span style="color:var(--text-muted);font-size:11px">报告ID</span><div style="color:var(--text-primary);font-size:12px;word-break:break-all">${r.report_id||r.id||'—'}</div></div>
+                <div><span style="color:var(--text-muted);font-size:11px">证券代码</span><div style="color:var(--accent-gold)">${r.security_code||r.stock_code||'—'}</div></div>
+                <div><span style="color:var(--text-muted);font-size:11px">证券简称</span><div style="color:var(--text-primary)">${r.security_name||r.company_name||'—'}</div></div>
+                <div><span style="color:var(--text-muted);font-size:11px">行业</span><div style="color:var(--text-primary)">${r.industry_type||r.industry||'—'}</div></div>
+                <div><span style="color:var(--text-muted);font-size:11px">年度</span><div style="color:var(--text-primary)">${r.report_year||'—'}</div></div>
+                <div><span style="color:var(--text-muted);font-size:11px">状态</span><div style="color:var(--text-primary)">${r.status||'PENDING'}</div></div>
+                <div><span style="color:var(--text-muted);font-size:11px">创建时间</span><div style="color:var(--text-secondary);font-size:11px">${(r.uploaded_at||r.created_at||'—').substring(0,19).replace('T',' ')}</div></div>
+                <div><span style="color:var(--text-muted);font-size:11px">章节数</span><div style="color:var(--text-primary)">${(r.chapters||[]).length}</div></div>
+            </div>`;
+        document.getElementById('reportDetailModal').classList.add('open');
+    } catch(e) {
+        toast('获取详情失败: ' + e.message, 'error');
+    }
 }
 
 async function deleteReport(id) {
@@ -1879,7 +1925,7 @@ async function fillReportSelects(ids) {
     if (allReports.length === 0) {
         try {
             const data = await api('/reports');
-            allReports = Array.isArray(data) ? data : (data.reports || data.list || []);
+            allReports = Array.isArray(data) ? data : (data.items || data.reports || data.list || []);
         } catch (e) {
             // 静默，下拉为空即可
         }
@@ -1892,7 +1938,7 @@ async function fillReportSelects(ids) {
         sel.innerHTML = '<option value="">-- 请选择财报 --</option>';
         allReports.forEach(r => {
             const opt = document.createElement('option');
-            opt.value = r.id;
+            opt.value = r.report_id || r.id;
             opt.textContent = `[${r.security_code || r.code}] ${r.security_name || r.name} (${r.report_year || r.year}年)`;
             sel.appendChild(opt);
         });
@@ -1905,8 +1951,8 @@ async function fillReportSelects(ids) {
 // ============================================================
 function onPreprocessReportChange() {
     const sel = document.getElementById('preprocess-report-select');
-    const id = parseInt(sel.value);
-    const report = allReports.find(r => r.id === id);
+    const id = sel.value;
+    const report = allReports.find(r => (r.report_id || r.id) === id);
     if (report) {
         document.getElementById('preprocess-info-card').style.display = 'block';
         document.getElementById('pp-name').textContent = report.security_name || report.name || '-';
@@ -1925,27 +1971,97 @@ function toggleGroup(header) {
     arrow.textContent = body.classList.contains('collapsed') ? '▶' : '▼';
 }
 
+function handleXlsxDrop(event) {
+    const file = event.dataTransfer.files[0];
+    if (file) handleXlsxFile(file);
+}
+
+function handleXlsxFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            const wb = XLSX.read(e.target.result, { type: 'array' });
+            const ws = wb.Sheets[wb.SheetNames[0]];
+            // 取前3行：row1=英文代码, row2=中文名, row3=数据
+            const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: null });
+            if (rows.length < 3) { toast('Excel格式不符，需至少3行（代码行/说明行/数据行）', 'error'); return; }
+            const headers = rows[0];
+            const dataRow = rows[2];
+            // 构建 key->value 映射（英文代码）
+            const parsed = {};
+            headers.forEach((h, i) => {
+                if (h && dataRow[i] !== null && dataRow[i] !== undefined) {
+                    parsed[String(h).trim()] = dataRow[i];
+                }
+            });
+            // 填充到表单 name 字段（优先按 name 匹配，再按 Excel 列名）
+            // 映射以 Excel 实际列含义为准（湖北宜化2021财务指标表.xlsx）
+            // 右侧为表单 input name 属性实际值
+            const xlsxToForm = {
+                'F051401B': 'net_profit_margin',   // 营业净利率 → 净利润率
+                'F050101B': 'return_on_assets',    // 资产报酬率 → ROA
+                'F050501B': 'return_on_equity',    // 净资产收益率 → ROE
+                'F010101A': 'current_ratio',       // 流动比率
+                'F010201A': 'quick_ratio',         // 速动比率
+                'F011201A': 'debt_to_assets',      // 资产负债率
+                'F041701B': 'asset_turnover',      // 总资产周转率A
+                'F040501B': 'inventory_turnover',  // 存货周转率A
+                'F040201B': 'receivables_turnover',// 应收账款周转率A
+                'F081002B': 'profit_growth',       // 净利润增长率B
+                'F080601A': 'asset_growth',        // 总资产增长率A
+                'FL':       'financial_leverage',  // 财务杠杆
+                'OL':       'operating_leverage',  // 经营杠杆
+            };
+            let filled = 0;
+            document.querySelectorAll('#preprocess-view .indicators-group-body input').forEach(input => {
+                if (!input.name) return;
+                // 先找 xlsxToForm 反向映射
+                const xlsxKey = Object.entries(xlsxToForm).find(([k,v]) => v === input.name)?.[0];
+                const val = xlsxKey ? parsed[xlsxKey] : parsed[input.name];
+                if (val !== undefined && val !== null) {
+                    input.value = parseFloat(val).toFixed(4);
+                    filled++;
+                }
+            });
+            // 将所有解析到的字段存到隐藏变量供提交
+            window._xlsxParsedIndicators = parsed;
+            const resultEl = document.getElementById('xlsx-parse-result');
+            resultEl.style.display = 'block';
+            resultEl.textContent = `✓ 解析成功：共 ${Object.keys(parsed).length} 列，已填充 ${filled} 个已知字段。文件：${file.name}`;
+            toast('Excel 解析完成，可点击"提交指标"上传', 'success');
+        } catch(err) {
+            toast('Excel 解析失败: ' + err.message, 'error');
+        }
+    };
+    reader.readAsArrayBuffer(file);
+}
+
 async function submitIndicators() {
     const reportId = document.getElementById('preprocess-report-select').value;
     if (!reportId) { toast('请先选择财报', 'error'); return; }
 
-    // 收集所有指标
-    const indicators = {};
-    document.querySelectorAll('#preprocess-view .indicators-group-body input').forEach(input => {
-        if (input.name && input.value.trim()) {
-            indicators[input.name] = parseFloat(input.value) || 0;
-        }
-    });
+    // 优先使用 Excel 解析的完整数据，否则收集表单字段
+    let indicators = {};
+    if (window._xlsxParsedIndicators && Object.keys(window._xlsxParsedIndicators).length > 0) {
+        indicators = window._xlsxParsedIndicators;
+    } else {
+        document.querySelectorAll('#preprocess-view .indicators-group-body input').forEach(input => {
+            if (input.name) {
+                indicators[input.name] = parseFloat(input.value) || 0;
+            }
+        });
+    }
 
     if (Object.keys(indicators).length === 0) {
-        toast('请至少填写一个财务指标', 'error');
+        toast('请上传 Excel 文件或手动填写至少一个财务指标', 'error');
         return;
     }
 
     try {
         await api(`/reports/${reportId}/upload-indicators`, {
             method: 'POST',
-            body: JSON.stringify({ indicators }),
+            body: JSON.stringify(indicators),
         });
         toast('财务指标上传成功', 'success');
     } catch (e) {
@@ -1958,9 +2074,9 @@ async function extractChapters() {
     if (!reportId) { toast('请先选择财报', 'error'); return; }
 
     const chapters = [];
-    if (document.getElementById('chk-mda').checked) chapters.push('mda');
-    if (document.getElementById('chk-audit').checked) chapters.push('audit_opinion');
-    if (document.getElementById('chk-matters').checked) chapters.push('important_matters');
+    if (document.getElementById('chk-mda').checked) chapters.push('MD&A');
+    if (document.getElementById('chk-audit').checked) chapters.push('审计意见');
+    if (document.getElementById('chk-matters').checked) chapters.push('重要事项');
 
     if (chapters.length === 0) { toast('请至少选择一个章节类型', 'error'); return; }
 
@@ -2078,8 +2194,8 @@ function exportLogic() {
 // ============================================================
 function onClassifyReportChange() {
     const sel = document.getElementById('classify-report-select');
-    const id = parseInt(sel.value);
-    const report = allReports.find(r => r.id === id);
+    const id = sel.value;
+    const report = allReports.find(r => (r.report_id || r.id) === id);
     const info = document.getElementById('classify-selected-info');
     if (report) {
         info.textContent = `${report.security_name || report.name} · ${report.security_code || report.code} · ${report.report_year || report.year}年`;
@@ -2140,9 +2256,9 @@ async function runDAMFClassify() {
 }
 
 function renderClassifyResult(prefix, data) {
-    const isHighRisk = (data.fraud_label || data.label || data.result || '').toLowerCase().includes('high');
+    const isHighRisk = (data.risk_label || data.fraud_label || data.label || data.result || '').toLowerCase().includes('high');
     const confidence = parseFloat(data.confidence || data.score || 0);
-    const reason = data.reason || data.explanation || data.details || '（暂无理由说明）';
+    const reason = data.rationale || data.reason || data.explanation || data.details || '（暂无理由说明）';
     const method = data.method_type || data.method || (prefix === 'llm' ? 'LLM-CoT' : 'DAMF-Hybrid');
 
     // 风险标签
@@ -2350,10 +2466,11 @@ function renderStatsBar(container, data) {
     const damf = { normal: 0, high_risk: 0 };
     const results = Array.isArray(data) ? data : (data.results || data.list || []);
     results.forEach(r => {
-        if (r.method_type === 'llm' || r.method === 'llm') {
+        const mt = (r.method_type || r.method || '').toLowerCase();
+        if (mt.includes('llm')) {
             if ((r.fraud_label || '').toLowerCase().includes('high')) llm.high_risk++;
             else llm.normal++;
-        } else if (r.method_type === 'damf' || r.method === 'damf') {
+        } else if (mt.includes('damf')) {
             if ((r.fraud_label || '').toLowerCase().includes('high')) damf.high_risk++;
             else damf.normal++;
         }

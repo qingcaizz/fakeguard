@@ -851,17 +851,17 @@
 
     <div class="nav-section">
       <div class="nav-section-label">检测模块</div>
-      <a href="#" class="nav-item">
+      <a href="#" class="nav-item" onclick="event.preventDefault();window.open('http://localhost:8081/index.html','_blank')">
         <div class="nav-dot red"></div>
         谣言早期检测
         <span class="nav-badge">A</span>
       </a>
-      <a href="#" class="nav-item">
+      <a href="#" class="nav-item" onclick="event.preventDefault();window.open('http://localhost:8082/index.html','_blank')">
         <div class="nav-dot blue"></div>
         虚假新闻检测
         <span class="nav-badge">B</span>
       </a>
-      <a href="#" class="nav-item">
+      <a href="#" class="nav-item" onclick="event.preventDefault();window.open('http://localhost:8083/index.html','_blank')">
         <div class="nav-dot gold"></div>
         财务舞弊识别
         <span class="nav-badge">C</span>
@@ -955,7 +955,7 @@
       <div class="modules-grid">
 
         <!-- Module A -->
-        <div class="module-card red" onclick="window.location.href='../tools/rumor/index.html'">
+        <div class="module-card red" onclick="window.open('http://localhost:8081/index.html','_blank')">
           <span class="card-module-badge">模块 A</span>
           <h2 class="card-title">谣言早期<br>检测与分析</h2>
           <p class="card-subtitle">基于异构传播图神经网络的<br>社交媒体谣言早期识别系统</p>
@@ -983,7 +983,7 @@
         </div>
 
         <!-- Module B -->
-        <div class="module-card blue" onclick="window.location.href='../tools/fakenews/index.html'">
+        <div class="module-card blue" onclick="window.open('http://localhost:8082/index.html','_blank')">
           <span class="card-module-badge">模块 B</span>
           <h2 class="card-title">多模态虚假<br>新闻检测</h2>
           <p class="card-subtitle">融合文本与图像的跨模态<br>虚假新闻识别与溯源系统</p>
@@ -1010,7 +1010,7 @@
         </div>
 
         <!-- Module C -->
-        <div class="module-card gold" onclick="window.location.href='../tools/fraud/index.html'">
+        <div class="module-card gold" onclick="window.open('http://localhost:8083/index.html','_blank')">
           <span class="card-module-badge">模块 C</span>
           <h2 class="card-title">财务舞弊<br>识别系统</h2>
           <p class="card-subtitle">基于双层注意力机制的上市公司<br>财务报告舞弊智能识别平台</p>

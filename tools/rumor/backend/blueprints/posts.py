@@ -9,6 +9,16 @@ from services.llm_rationales import generate_llm_rationales
 posts_bp = Blueprint("posts", __name__)
 
 
+@posts_bp.route("/posts/<post_id>", methods=["GET"])
+def get_post(post_id):
+    """获取单条帖子信息。"""
+    db = get_db()
+    post = db.posts.find_one({"post_id": post_id}, {"_id": 0})
+    if not post:
+        return jsonify(make_err(40401, f"post {post_id} not found")), 404
+    return jsonify(make_ok(post))
+
+
 @posts_bp.route("/posts/<post_id>/predict-graph", methods=["POST"])
 def predict_graph(post_id):
     """传播结构预测（Mock）。"""

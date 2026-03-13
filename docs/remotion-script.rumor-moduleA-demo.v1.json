@@ -1,0 +1,727 @@
+﻿{
+  "videoMetadata": {
+    "title": "?????? ? Module A??????",
+    "durationInSeconds": 90,
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "videoType": "product-demo",
+    "tts": {
+      "enabled": true,
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+5%",
+      "pitch": "+0Hz"
+    },
+    "subtitles": {
+      "enabled": true,
+      "fontSize": 34,
+      "position": "bottom",
+      "style": "overlay"
+    }
+  },
+  "scenes": [
+    {
+      "sceneNumber": 1,
+      "title": "???5 ????",
+      "durationInSeconds": 14,
+      "visuals": {
+        "background": "#06080f",
+        "elements": [
+          {
+            "type": "shape",
+            "shape": "glow-orb",
+            "color": "rgba(255,69,96,0.28)",
+            "position": {
+              "x": "18%",
+              "y": "30%"
+            },
+            "width": "520px",
+            "height": "520px"
+          },
+          {
+            "type": "shape",
+            "shape": "glow-orb",
+            "color": "rgba(74,158,255,0.22)",
+            "position": {
+              "x": "75%",
+              "y": "62%"
+            },
+            "width": "520px",
+            "height": "520px"
+          },
+          {
+            "type": "badge",
+            "content": "Module A ? Rumor Early Detection",
+            "backgroundColor": "rgba(255,255,255,0.05)",
+            "borderColor": "rgba(255,255,255,0.10)",
+            "color": "#8a9ab8",
+            "position": {
+              "x": "8%",
+              "y": "10%"
+            },
+            "animation": {
+              "type": "fade-in",
+              "durationInSeconds": 0.8
+            }
+          },
+          {
+            "type": "text",
+            "content": "????????",
+            "fontSize": 56,
+            "fontFamily": "IBM Plex Mono, monospace",
+            "fontWeight": 700,
+            "color": "#dde6f5",
+            "position": {
+              "x": "8%",
+              "y": "18%"
+            },
+            "animation": {
+              "type": "slide-in",
+              "direction": "from-left",
+              "durationInSeconds": 1.0,
+              "easing": "easeOut"
+            }
+          },
+          {
+            "type": "text",
+            "content": "?? ? ??? ? AI ?? ? ??? ? ??",
+            "fontSize": 28,
+            "fontFamily": "IBM Plex Mono, monospace",
+            "color": "#8a9ab8",
+            "position": {
+              "x": "8%",
+              "y": "27%"
+            },
+            "animation": {
+              "type": "fade-in",
+              "durationInSeconds": 1.0,
+              "delay": 0.4
+            }
+          },
+          {
+            "type": "image",
+            "src": "assets/rumor-moduleA/2026-03-12__rumor-moduleA__run-001/aliases/rumor-upload.png",
+            "width": "56%",
+            "position": {
+              "x": "62%",
+              "y": "54%"
+            },
+            "anchor": "center",
+            "cornerRadius": 16,
+            "animation": {
+              "type": "scale-in",
+              "durationInSeconds": 1.0,
+              "delay": 0.6
+            }
+          },
+          {
+            "type": "callout",
+            "title": "????",
+            "content": "???????\n??????????",
+            "position": {
+              "x": "8%",
+              "y": "44%"
+            },
+            "width": "34%",
+            "animation": {
+              "type": "fade-in",
+              "durationInSeconds": 0.9,
+              "delay": 1.0
+            }
+          }
+        ]
+      },
+      "audio": {
+        "voiceover": "?????????????????????????????????????????????????????????????????",
+        "ttsFile": "audio/rumor-moduleA/2026-03-12__rumor-moduleA__run-001/scene1.mp3"
+      },
+      "subtitles": [
+        {
+          "text": "???? 5 ????",
+          "startSec": 0,
+          "endSec": 4
+        },
+        {
+          "text": "???? ? ????? ? AI ????",
+          "startSec": 4,
+          "endSec": 9
+        },
+        {
+          "text": "????? ? ?????????",
+          "startSec": 9,
+          "endSec": 14
+        }
+      ],
+      "transitionToNextScene": {
+        "type": "wipe",
+        "durationInSeconds": 0.8,
+        "direction": "from-left"
+      }
+    },
+    {
+      "sceneNumber": 2,
+      "title": "Step 1?????",
+      "durationInSeconds": 15,
+      "visuals": {
+        "background": "#06080f",
+        "elements": [
+          {
+            "type": "badge",
+            "content": "Step 01 ? Data Ingestion",
+            "backgroundColor": "rgba(255,69,96,0.12)",
+            "borderColor": "rgba(255,69,96,0.28)",
+            "color": "#ff4560",
+            "position": {
+              "x": "8%",
+              "y": "10%"
+            },
+            "animation": {
+              "type": "fade-in",
+              "durationInSeconds": 0.8
+            }
+          },
+          {
+            "type": "text",
+            "content": "?? JSON/CSV ???",
+            "fontSize": 44,
+            "fontFamily": "IBM Plex Mono, monospace",
+            "fontWeight": 700,
+            "color": "#dde6f5",
+            "position": {
+              "x": "8%",
+              "y": "18%"
+            },
+            "animation": {
+              "type": "slide-in",
+              "direction": "from-left",
+              "durationInSeconds": 0.9
+            }
+          },
+          {
+            "type": "text",
+            "content": "????? post_id??????????",
+            "fontSize": 24,
+            "fontFamily": "IBM Plex Mono, monospace",
+            "color": "#8a9ab8",
+            "position": {
+              "x": "8%",
+              "y": "26%"
+            },
+            "animation": {
+              "type": "fade-in",
+              "durationInSeconds": 0.9,
+              "delay": 0.3
+            }
+          },
+          {
+            "type": "image",
+            "src": "assets/rumor-moduleA/2026-03-12__rumor-moduleA__run-001/aliases/rumor-upload.png",
+            "width": "68%",
+            "position": {
+              "x": "58%",
+              "y": "60%"
+            },
+            "anchor": "center",
+            "cornerRadius": 16,
+            "animation": {
+              "type": "scale-in",
+              "durationInSeconds": 0.9,
+              "delay": 0.5
+            }
+          },
+          {
+            "type": "step-list",
+            "items": [
+              "???????",
+              "?????? toast",
+              "??????"
+            ],
+            "position": {
+              "x": "8%",
+              "y": "44%"
+            },
+            "fontSize": 24,
+            "color": "#dde6f5",
+            "animation": {
+              "type": "fade-in",
+              "durationInSeconds": 0.8,
+              "delay": 0.7
+            }
+          }
+        ]
+      },
+      "audio": {
+        "voiceover": "????????????? JSON ? CSV ???????? post_id ????????????????????????",
+        "ttsFile": "audio/rumor-moduleA/2026-03-12__rumor-moduleA__run-001/scene2.mp3"
+      },
+      "subtitles": [
+        {
+          "text": "Step 1?????",
+          "startSec": 0,
+          "endSec": 3
+        },
+        {
+          "text": "?? JSON/CSV ? ?? post_id ? ???????",
+          "startSec": 3,
+          "endSec": 10
+        },
+        {
+          "text": "????????",
+          "startSec": 10,
+          "endSec": 15
+        }
+      ],
+      "transitionToNextScene": {
+        "type": "slide",
+        "durationInSeconds": 0.8,
+        "direction": "from-right"
+      }
+    },
+    {
+      "sceneNumber": 3,
+      "title": "Step 2??????",
+      "durationInSeconds": 18,
+      "visuals": {
+        "background": "#06080f",
+        "elements": [
+          {
+            "type": "badge",
+            "content": "Step 02 ? Graph Forecast",
+            "backgroundColor": "rgba(74,158,255,0.10)",
+            "borderColor": "rgba(74,158,255,0.26)",
+            "color": "#4a9eff",
+            "position": {
+              "x": "8%",
+              "y": "10%"
+            },
+            "animation": {
+              "type": "fade-in",
+              "durationInSeconds": 0.8
+            }
+          },
+          {
+            "type": "text",
+            "content": "???????",
+            "fontSize": 44,
+            "fontFamily": "IBM Plex Mono, monospace",
+            "fontWeight": 700,
+            "color": "#dde6f5",
+            "position": {
+              "x": "8%",
+              "y": "18%"
+            },
+            "animation": {
+              "type": "slide-in",
+              "direction": "from-left",
+              "durationInSeconds": 0.9
+            }
+          },
+          {
+            "type": "text",
+            "content": "??????????????????",
+            "fontSize": 24,
+            "fontFamily": "IBM Plex Mono, monospace",
+            "color": "#8a9ab8",
+            "position": {
+              "x": "8%",
+              "y": "26%"
+            },
+            "animation": {
+              "type": "fade-in",
+              "durationInSeconds": 0.9,
+              "delay": 0.25
+            }
+          },
+          {
+            "type": "image",
+            "src": "assets/rumor-moduleA/2026-03-12__rumor-moduleA__run-001/aliases/rumor-graph.png",
+            "width": "74%",
+            "position": {
+              "x": "60%",
+              "y": "60%"
+            },
+            "anchor": "center",
+            "cornerRadius": 16,
+            "animation": {
+              "type": "scale-in",
+              "durationInSeconds": 0.9,
+              "delay": 0.5
+            }
+          },
+          {
+            "type": "callout",
+            "title": "??",
+            "content": "? ???/????\n? ????????\n? ?????????",
+            "position": {
+              "x": "8%",
+              "y": "42%"
+            },
+            "width": "34%",
+            "animation": {
+              "type": "fade-in",
+              "durationInSeconds": 0.9,
+              "delay": 0.7
+            }
+          }
+        ]
+      },
+      "audio": {
+        "voiceover": "?????????????????????????????????????????????????????????????",
+        "ttsFile": "audio/rumor-moduleA/2026-03-12__rumor-moduleA__run-001/scene3.mp3"
+      },
+      "subtitles": [
+        {
+          "text": "Step 2??????",
+          "startSec": 0,
+          "endSec": 4
+        },
+        {
+          "text": "????????????????????",
+          "startSec": 4,
+          "endSec": 12
+        },
+        {
+          "text": "?????????",
+          "startSec": 12,
+          "endSec": 18
+        }
+      ],
+      "transitionToNextScene": {
+        "type": "fade",
+        "durationInSeconds": 0.8
+      }
+    },
+    {
+      "sceneNumber": 4,
+      "title": "Step 3?AI ????",
+      "durationInSeconds": 15,
+      "visuals": {
+        "background": "#06080f",
+        "elements": [
+          {
+            "type": "badge",
+            "content": "Step 03 ? LLM Analysis",
+            "backgroundColor": "rgba(255,255,255,0.05)",
+            "borderColor": "rgba(255,255,255,0.10)",
+            "color": "#8a9ab8",
+            "position": {
+              "x": "8%",
+              "y": "10%"
+            },
+            "animation": {
+              "type": "fade-in",
+              "durationInSeconds": 0.8
+            }
+          },
+          {
+            "type": "text",
+            "content": "?????????",
+            "fontSize": 44,
+            "fontFamily": "IBM Plex Mono, monospace",
+            "fontWeight": 700,
+            "color": "#dde6f5",
+            "position": {
+              "x": "8%",
+              "y": "18%"
+            },
+            "animation": {
+              "type": "slide-in",
+              "direction": "from-left",
+              "durationInSeconds": 0.9
+            }
+          },
+          {
+            "type": "text",
+            "content": "???????????????????????????????",
+            "fontSize": 22,
+            "fontFamily": "IBM Plex Mono, monospace",
+            "color": "#8a9ab8",
+            "maxWidth": "42%",
+            "position": {
+              "x": "8%",
+              "y": "26%"
+            },
+            "animation": {
+              "type": "fade-in",
+              "durationInSeconds": 0.9,
+              "delay": 0.25
+            }
+          },
+          {
+            "type": "image",
+            "src": "assets/rumor-moduleA/2026-03-12__rumor-moduleA__run-001/aliases/rumor-analysis.png",
+            "width": "70%",
+            "position": {
+              "x": "62%",
+              "y": "60%"
+            },
+            "anchor": "center",
+            "cornerRadius": 16,
+            "animation": {
+              "type": "scale-in",
+              "durationInSeconds": 0.9,
+              "delay": 0.5
+            }
+          }
+        ]
+      },
+      "audio": {
+        "voiceover": "????? AI ???????????????????????????????????????????????????????????",
+        "ttsFile": "audio/rumor-moduleA/2026-03-12__rumor-moduleA__run-001/scene4.mp3"
+      },
+      "subtitles": [
+        {
+          "text": "Step 3?AI ????",
+          "startSec": 0,
+          "endSec": 4
+        },
+        {
+          "text": "???????????????????????",
+          "startSec": 4,
+          "endSec": 15
+        }
+      ],
+      "transitionToNextScene": {
+        "type": "wipe",
+        "durationInSeconds": 0.8,
+        "direction": "from-right"
+      }
+    },
+    {
+      "sceneNumber": 5,
+      "title": "Step 4??????",
+      "durationInSeconds": 16,
+      "visuals": {
+        "background": "#06080f",
+        "elements": [
+          {
+            "type": "badge",
+            "content": "Step 04 ? Dashboard",
+            "backgroundColor": "rgba(255,69,96,0.12)",
+            "borderColor": "rgba(255,69,96,0.26)",
+            "color": "#ff4560",
+            "position": {
+              "x": "8%",
+              "y": "10%"
+            },
+            "animation": {
+              "type": "fade-in",
+              "durationInSeconds": 0.8
+            }
+          },
+          {
+            "type": "text",
+            "content": "???????",
+            "fontSize": 44,
+            "fontFamily": "IBM Plex Mono, monospace",
+            "fontWeight": 700,
+            "color": "#dde6f5",
+            "position": {
+              "x": "8%",
+              "y": "18%"
+            },
+            "animation": {
+              "type": "slide-in",
+              "direction": "from-left",
+              "durationInSeconds": 0.9
+            }
+          },
+          {
+            "type": "text",
+            "content": "???? risk_score?confidence ????????",
+            "fontSize": 24,
+            "fontFamily": "IBM Plex Mono, monospace",
+            "color": "#8a9ab8",
+            "position": {
+              "x": "8%",
+              "y": "26%"
+            },
+            "animation": {
+              "type": "fade-in",
+              "durationInSeconds": 0.9,
+              "delay": 0.25
+            }
+          },
+          {
+            "type": "image",
+            "src": "assets/rumor-moduleA/2026-03-12__rumor-moduleA__run-001/aliases/rumor-dashboard.png",
+            "width": "74%",
+            "position": {
+              "x": "60%",
+              "y": "60%"
+            },
+            "anchor": "center",
+            "cornerRadius": 16,
+            "animation": {
+              "type": "scale-in",
+              "durationInSeconds": 0.9,
+              "delay": 0.5
+            }
+          }
+        ]
+      },
+      "audio": {
+        "voiceover": "??????????????????????????????????????????????????????????",
+        "ttsFile": "audio/rumor-moduleA/2026-03-12__rumor-moduleA__run-001/scene5.mp3"
+      },
+      "subtitles": [
+        {
+          "text": "Step 4??????",
+          "startSec": 0,
+          "endSec": 4
+        },
+        {
+          "text": "????????? / ??? / ????",
+          "startSec": 4,
+          "endSec": 12
+        },
+        {
+          "text": "?????????????",
+          "startSec": 12,
+          "endSec": 16
+        }
+      ],
+      "transitionToNextScene": {
+        "type": "slide",
+        "durationInSeconds": 0.8,
+        "direction": "from-left"
+      }
+    },
+    {
+      "sceneNumber": 6,
+      "title": "Step 5????????",
+      "durationInSeconds": 12,
+      "visuals": {
+        "background": "#06080f",
+        "elements": [
+          {
+            "type": "badge",
+            "content": "Step 05 ? Archive & Report",
+            "backgroundColor": "rgba(74,158,255,0.10)",
+            "borderColor": "rgba(74,158,255,0.26)",
+            "color": "#4a9eff",
+            "position": {
+              "x": "8%",
+              "y": "10%"
+            },
+            "animation": {
+              "type": "fade-in",
+              "durationInSeconds": 0.8
+            }
+          },
+          {
+            "type": "text",
+            "content": "?? ? ?? ? PDF ??",
+            "fontSize": 44,
+            "fontFamily": "IBM Plex Mono, monospace",
+            "fontWeight": 700,
+            "color": "#dde6f5",
+            "position": {
+              "x": "8%",
+              "y": "18%"
+            },
+            "animation": {
+              "type": "slide-in",
+              "direction": "from-left",
+              "durationInSeconds": 0.9
+            }
+          },
+          {
+            "type": "text",
+            "content": "??????????????????????",
+            "fontSize": 24,
+            "fontFamily": "IBM Plex Mono, monospace",
+            "color": "#8a9ab8",
+            "position": {
+              "x": "8%",
+              "y": "26%"
+            },
+            "animation": {
+              "type": "fade-in",
+              "durationInSeconds": 0.9,
+              "delay": 0.25
+            }
+          },
+          {
+            "type": "image",
+            "src": "assets/rumor-moduleA/2026-03-12__rumor-moduleA__run-001/aliases/rumor-results.png",
+            "width": "74%",
+            "position": {
+              "x": "60%",
+              "y": "60%"
+            },
+            "anchor": "center",
+            "cornerRadius": 16,
+            "animation": {
+              "type": "scale-in",
+              "durationInSeconds": 0.9,
+              "delay": 0.5
+            }
+          },
+          {
+            "type": "callout",
+            "title": "Done",
+            "content": "??????\n?????????",
+            "position": {
+              "x": "8%",
+              "y": "44%"
+            },
+            "width": "34%",
+            "animation": {
+              "type": "fade-in",
+              "durationInSeconds": 0.9,
+              "delay": 0.7
+            }
+          }
+        ]
+      },
+      "audio": {
+        "voiceover": "??????????????????????????????????????? PDF ???????????",
+        "ttsFile": "audio/rumor-moduleA/2026-03-12__rumor-moduleA__run-001/scene6.mp3"
+      },
+      "subtitles": [
+        {
+          "text": "Step 5????????",
+          "startSec": 0,
+          "endSec": 4
+        },
+        {
+          "text": "???? ? ???? ? ???? PDF",
+          "startSec": 4,
+          "endSec": 12
+        }
+      ],
+      "transitionToNextScene": null
+    }
+  ],
+  "requiredAssets": {
+    "images": [
+      "assets/rumor-moduleA/2026-03-12__rumor-moduleA__run-001/aliases/rumor-upload.png",
+      "assets/rumor-moduleA/2026-03-12__rumor-moduleA__run-001/aliases/rumor-graph.png",
+      "assets/rumor-moduleA/2026-03-12__rumor-moduleA__run-001/aliases/rumor-analysis.png",
+      "assets/rumor-moduleA/2026-03-12__rumor-moduleA__run-001/aliases/rumor-dashboard.png",
+      "assets/rumor-moduleA/2026-03-12__rumor-moduleA__run-001/aliases/rumor-results.png"
+    ],
+    "videos": [],
+    "audio": [
+      "audio/rumor-moduleA/2026-03-12__rumor-moduleA__run-001/scene1.mp3",
+      "audio/rumor-moduleA/2026-03-12__rumor-moduleA__run-001/scene2.mp3",
+      "audio/rumor-moduleA/2026-03-12__rumor-moduleA__run-001/scene3.mp3",
+      "audio/rumor-moduleA/2026-03-12__rumor-moduleA__run-001/scene4.mp3",
+      "audio/rumor-moduleA/2026-03-12__rumor-moduleA__run-001/scene5.mp3",
+      "audio/rumor-moduleA/2026-03-12__rumor-moduleA__run-001/scene6.mp3"
+    ],
+    "fonts": [
+      "IBM Plex Mono"
+    ],
+    "logos": []
+  },
+  "technicalRequirements": {
+    "remotionPackages": [
+      "@remotion/transitions",
+      "@remotion/media",
+      "@remotion/captions"
+    ],
+    "thirdPartyLibraries": []
+  }
+}

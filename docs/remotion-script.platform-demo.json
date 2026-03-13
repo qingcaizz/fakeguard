@@ -1,0 +1,803 @@
+﻿{
+    "videoMetadata":  {
+                          "title":  "课题组工具集平台 Demo",
+                          "durationInSeconds":  60,
+                          "width":  1920,
+                          "height":  1080,
+                          "fps":  30,
+                          "videoType":  "product-demo",
+                          "tts":  {
+                                      "enabled":  true,
+                                      "voice":  "zh-CN-YunyangNeural",
+                                      "rate":  "+5%",
+                                      "pitch":  "+0Hz"
+                                  },
+                          "subtitles":  {
+                                            "enabled":  true,
+                                            "fontSize":  34,
+                                            "position":  "bottom",
+                                            "style":  "overlay"
+                                        }
+                      },
+    "scenes":  [
+                   {
+                       "sceneNumber":  1,
+                       "title":  "Title Card",
+                       "durationInSeconds":  5,
+                       "visuals":  {
+                                       "background":  "#060c18",
+                                       "elements":  [
+                                                        {
+                                                            "type":  "text",
+                                                            "content":  "课题组工具集平台",
+                                                            "fontSize":  76,
+                                                            "fontFamily":  "Playfair Display",
+                                                            "fontWeight":  "bold",
+                                                            "color":  "#dde6f5",
+                                                            "position":  {
+                                                                             "x":  "center",
+                                                                             "y":  "42%"
+                                                                         },
+                                                            "animation":  {
+                                                                              "type":  "scale-in",
+                                                                              "springConfig":  {
+                                                                                                   "damping":  200
+                                                                                               }
+                                                                          }
+                                                        },
+                                                        {
+                                                            "type":  "text",
+                                                            "content":  "三套研究系统统一入口 · 可演示闭环 · Mock 推断 + Real LLM",
+                                                            "fontSize":  26,
+                                                            "fontFamily":  "IBM Plex Mono",
+                                                            "color":  "#8a9ab8",
+                                                            "position":  {
+                                                                             "x":  "center",
+                                                                             "y":  "54%"
+                                                                         },
+                                                            "maxWidth":  "80%",
+                                                            "animation":  {
+                                                                              "type":  "typewriter",
+                                                                              "charactersPerSecond":  18,
+                                                                              "pauseAfterComplete":  0.3
+                                                                          }
+                                                        },
+                                                        {
+                                                            "type":  "shape",
+                                                            "shape":  "glow-orb",
+                                                            "color":  "rgba(74,158,255,0.18)",
+                                                            "position":  {
+                                                                             "x":  "20%",
+                                                                             "y":  "20%"
+                                                                         },
+                                                            "width":  "520px",
+                                                            "height":  "520px",
+                                                            "animation":  {
+                                                                              "type":  "fade-in",
+                                                                              "durationInSeconds":  1,
+                                                                              "easing":  "easeInOut"
+                                                                          }
+                                                        },
+                                                        {
+                                                            "type":  "shape",
+                                                            "shape":  "glow-orb",
+                                                            "color":  "rgba(255,69,96,0.14)",
+                                                            "position":  {
+                                                                             "x":  "72%",
+                                                                             "y":  "60%"
+                                                                         },
+                                                            "width":  "420px",
+                                                            "height":  "420px",
+                                                            "animation":  {
+                                                                              "type":  "fade-in",
+                                                                              "delay":  0.2,
+                                                                              "durationInSeconds":  1,
+                                                                              "easing":  "easeInOut"
+                                                                          }
+                                                        }
+                                                    ]
+                                   },
+                       "audio":  {
+                                     "voiceover":  "欢迎来到课题组工具集平台。把三套研究系统整合成一个统一入口，快速演示从上传到结果导出的完整闭环。",
+                                     "ttsFile":  "audio/scene1.mp3"
+                                 },
+                       "subtitles":  [
+                                         {
+                                             "text":  "欢迎来到课题组工具集平台。",
+                                             "startSec":  0.0,
+                                             "endSec":  2.0
+                                         },
+                                         {
+                                             "text":  "把三套研究系统整合成一个统一入口，",
+                                             "startSec":  2.0,
+                                             "endSec":  3.8
+                                         },
+                                         {
+                                             "text":  "快速演示从上传到结果导出的完整闭环。",
+                                             "startSec":  3.8,
+                                             "endSec":  5.0
+                                         }
+                                     ],
+                       "transitionToNextScene":  {
+                                                     "type":  "fade",
+                                                     "durationInSeconds":  0.8
+                                                 }
+                   },
+                   {
+                       "sceneNumber":  2,
+                       "title":  "Unified Platform + 3 Modules",
+                       "durationInSeconds":  10,
+                       "visuals":  {
+                                       "background":  "#060c18",
+                                       "elements":  [
+                                                        {
+                                                            "type":  "text",
+                                                            "content":  "统一入口",
+                                                            "fontSize":  40,
+                                                            "fontFamily":  "Noto Serif SC",
+                                                            "color":  "#dde6f5",
+                                                            "position":  {
+                                                                             "x":  "8%",
+                                                                             "y":  "12%"
+                                                                         },
+                                                            "animation":  {
+                                                                              "type":  "slide-in",
+                                                                              "direction":  "from-left",
+                                                                              "durationInSeconds":  0.8,
+                                                                              "easing":  "easeOut"
+                                                                          }
+                                                        },
+                                                        {
+                                                            "type":  "text",
+                                                            "content":  "模块化工作台：谣言 · 虚假新闻 · 财务舞弊",
+                                                            "fontSize":  24,
+                                                            "fontFamily":  "IBM Plex Mono",
+                                                            "color":  "#8a9ab8",
+                                                            "position":  {
+                                                                             "x":  "8%",
+                                                                             "y":  "18%"
+                                                                         },
+                                                            "maxWidth":  "60%",
+                                                            "animation":  {
+                                                                              "type":  "fade-in",
+                                                                              "delay":  0.4,
+                                                                              "durationInSeconds":  0.8,
+                                                                              "easing":  "easeInOut"
+                                                                          }
+                                                        },
+                                                        {
+                                                            "type":  "image",
+                                                            "src":  "/assets/platform-index.png",
+                                                            "position":  {
+                                                                             "x":  "58%",
+                                                                             "y":  "52%"
+                                                                         },
+                                                            "width":  "38%",
+                                                            "anchor":  "center",
+                                                            "cornerRadius":  14,
+                                                            "shadow":  "0 24px 60px rgba(0,0,0,0.45)",
+                                                            "stroke":  "1px solid rgba(255,255,255,0.08)",
+                                                            "animation":  {
+                                                                              "type":  "scale-in",
+                                                                              "delay":  0.6,
+                                                                              "springConfig":  {
+                                                                                                   "damping":  200
+                                                                                               }
+                                                                          }
+                                                        },
+                                                        {
+                                                            "type":  "badge",
+                                                            "content":  "Rumor",
+                                                            "backgroundColor":  "rgba(255,69,96,0.12)",
+                                                            "borderColor":  "rgba(255,69,96,0.35)",
+                                                            "color":  "#ff4560",
+                                                            "position":  {
+                                                                             "x":  "12%",
+                                                                             "y":  "34%"
+                                                                         },
+                                                            "animation":  {
+                                                                              "type":  "fade-in",
+                                                                              "delay":  1.1,
+                                                                              "durationInSeconds":  0.6,
+                                                                              "easing":  "easeInOut"
+                                                                          }
+                                                        },
+                                                        {
+                                                            "type":  "badge",
+                                                            "content":  "FakeNews",
+                                                            "backgroundColor":  "rgba(74,158,255,0.12)",
+                                                            "borderColor":  "rgba(74,158,255,0.35)",
+                                                            "color":  "#4a9eff",
+                                                            "position":  {
+                                                                             "x":  "12%",
+                                                                             "y":  "40%"
+                                                                         },
+                                                            "animation":  {
+                                                                              "type":  "fade-in",
+                                                                              "delay":  1.25,
+                                                                              "durationInSeconds":  0.6,
+                                                                              "easing":  "easeInOut"
+                                                                          }
+                                                        },
+                                                        {
+                                                            "type":  "badge",
+                                                            "content":  "Fraud",
+                                                            "backgroundColor":  "rgba(255,179,0,0.12)",
+                                                            "borderColor":  "rgba(255,179,0,0.35)",
+                                                            "color":  "#ffb300",
+                                                            "position":  {
+                                                                             "x":  "12%",
+                                                                             "y":  "46%"
+                                                                         },
+                                                            "animation":  {
+                                                                              "type":  "fade-in",
+                                                                              "delay":  1.4,
+                                                                              "durationInSeconds":  0.6,
+                                                                              "easing":  "easeInOut"
+                                                                          }
+                                                        },
+                                                        {
+                                                            "type":  "callout",
+                                                            "title":  "Mock vs Real",
+                                                            "content":  "深度学习推断：Mock 返回论文结构\nLLM 理由与说明：Real 调用 API",
+                                                            "fontFamily":  "IBM Plex Mono",
+                                                            "position":  {
+                                                                             "x":  "8%",
+                                                                             "y":  "72%"
+                                                                         },
+                                                            "width":  "44%",
+                                                            "animation":  {
+                                                                              "type":  "fade-in",
+                                                                              "delay":  1.8,
+                                                                              "durationInSeconds":  0.8,
+                                                                              "easing":  "easeInOut"
+                                                                          }
+                                                        }
+                                                    ]
+                                   },
+                       "audio":  {
+                                     "voiceover":  "平台首页提供统一入口和任务概览。三个模块以独立工作台呈现。深度学习推断全部用 Mock 返回，但 LLM 的理由生成与原理性说明走真实调用，保证演示可信度。",
+                                     "ttsFile":  "audio/scene2.mp3"
+                                 },
+                       "subtitles":  [
+                                         {
+                                             "text":  "平台首页提供统一入口和任务概览。",
+                                             "startSec":  0.0,
+                                             "endSec":  2.2
+                                         },
+                                         {
+                                             "text":  "三个模块以独立工作台呈现。",
+                                             "startSec":  2.2,
+                                             "endSec":  3.6
+                                         },
+                                         {
+                                             "text":  "深度学习推断全部用 Mock 返回，",
+                                             "startSec":  3.6,
+                                             "endSec":  6.1
+                                         },
+                                         {
+                                             "text":  "但 LLM 的理由生成与说明走真实调用。",
+                                             "startSec":  6.1,
+                                             "endSec":  10.0
+                                         }
+                                     ],
+                       "transitionToNextScene":  {
+                                                     "type":  "wipe",
+                                                     "durationInSeconds":  0.9,
+                                                     "direction":  "from-left"
+                                                 }
+                   },
+                   {
+                       "sceneNumber":  3,
+                       "title":  "Login",
+                       "durationInSeconds":  9,
+                       "visuals":  {
+                                       "background":  "#060c18",
+                                       "elements":  [
+                                                        {
+                                                            "type":  "text",
+                                                            "content":  "统一登录入口",
+                                                            "fontSize":  44,
+                                                            "fontFamily":  "Noto Serif SC",
+                                                            "color":  "#dde6f5",
+                                                            "position":  {
+                                                                             "x":  "8%",
+                                                                             "y":  "12%"
+                                                                         },
+                                                            "animation":  {
+                                                                              "type":  "slide-in",
+                                                                              "direction":  "from-left",
+                                                                              "durationInSeconds":  0.8,
+                                                                              "easing":  "easeOut"
+                                                                          }
+                                                        },
+                                                        {
+                                                            "type":  "text",
+                                                            "content":  "JWT / RBAC 可选接入 · 演示可先跳过真实鉴权",
+                                                            "fontSize":  22,
+                                                            "fontFamily":  "IBM Plex Mono",
+                                                            "color":  "#8a9ab8",
+                                                            "position":  {
+                                                                             "x":  "8%",
+                                                                             "y":  "18%"
+                                                                         },
+                                                            "maxWidth":  "60%",
+                                                            "animation":  {
+                                                                              "type":  "fade-in",
+                                                                              "delay":  0.4,
+                                                                              "durationInSeconds":  0.7,
+                                                                              "easing":  "easeInOut"
+                                                                          }
+                                                        },
+                                                        {
+                                                            "type":  "image",
+                                                            "src":  "/assets/platform-login.png",
+                                                            "position":  {
+                                                                             "x":  "62%",
+                                                                             "y":  "54%"
+                                                                         },
+                                                            "width":  "36%",
+                                                            "anchor":  "center",
+                                                            "cornerRadius":  14,
+                                                            "shadow":  "0 24px 60px rgba(0,0,0,0.45)",
+                                                            "stroke":  "1px solid rgba(255,255,255,0.08)",
+                                                            "animation":  {
+                                                                              "type":  "scale-in",
+                                                                              "delay":  0.6,
+                                                                              "springConfig":  {
+                                                                                                   "damping":  200
+                                                                                               }
+                                                                          }
+                                                        },
+                                                        {
+                                                            "type":  "ui-step",
+                                                            "content":  "输入账号与密码 → 登录",
+                                                            "fontSize":  22,
+                                                            "fontFamily":  "IBM Plex Mono",
+                                                            "color":  "#dde6f5",
+                                                            "position":  {
+                                                                             "x":  "8%",
+                                                                             "y":  "36%"
+                                                                         },
+                                                            "animation":  {
+                                                                              "type":  "typewriter",
+                                                                              "charactersPerSecond":  20,
+                                                                              "pauseAfterComplete":  0.2
+                                                                          }
+                                                        },
+                                                        {
+                                                            "type":  "ui-step",
+                                                            "content":  "按角色呈现：管理员 / 分析员 / 审计员",
+                                                            "fontSize":  22,
+                                                            "fontFamily":  "IBM Plex Mono",
+                                                            "color":  "#dde6f5",
+                                                            "position":  {
+                                                                             "x":  "8%",
+                                                                             "y":  "42%"
+                                                                         },
+                                                            "animation":  {
+                                                                              "type":  "fade-in",
+                                                                              "delay":  1.7,
+                                                                              "durationInSeconds":  0.7,
+                                                                              "easing":  "easeInOut"
+                                                                          }
+                                                        }
+                                                    ]
+                                   },
+                       "audio":  {
+                                     "voiceover":  "进入平台后，先通过统一登录入口。演示阶段可以先跳过真实鉴权，但接口层按 JWT 与 RBAC 预留了可扩展空间。",
+                                     "ttsFile":  "audio/scene3.mp3"
+                                 },
+                       "subtitles":  [
+                                         {
+                                             "text":  "进入平台后，先通过统一登录入口。",
+                                             "startSec":  0.0,
+                                             "endSec":  2.6
+                                         },
+                                         {
+                                             "text":  "演示阶段可以先跳过真实鉴权，",
+                                             "startSec":  2.6,
+                                             "endSec":  5.2
+                                         },
+                                         {
+                                             "text":  "但接口层按 JWT 与 RBAC 预留扩展空间。",
+                                             "startSec":  5.2,
+                                             "endSec":  9.0
+                                         }
+                                     ],
+                       "transitionToNextScene":  {
+                                                     "type":  "slide",
+                                                     "durationInSeconds":  0.8,
+                                                     "direction":  "from-right"
+                                                 }
+                   },
+                   {
+                       "sceneNumber":  4,
+                       "title":  "Rumor Module - Upload + Run",
+                       "durationInSeconds":  12,
+                       "visuals":  {
+                                       "background":  "#06080f",
+                                       "elements":  [
+                                                        {
+                                                            "type":  "text",
+                                                            "content":  "模块 A：谣言早期检测",
+                                                            "fontSize":  44,
+                                                            "fontFamily":  "Noto Serif SC",
+                                                            "color":  "#dde6f5",
+                                                            "position":  {
+                                                                             "x":  "8%",
+                                                                             "y":  "12%"
+                                                                         },
+                                                            "animation":  {
+                                                                              "type":  "slide-in",
+                                                                              "direction":  "from-left",
+                                                                              "durationInSeconds":  0.8,
+                                                                              "easing":  "easeOut"
+                                                                          }
+                                                        },
+                                                        {
+                                                            "type":  "text",
+                                                            "content":  "上传样本 · 选择检测截点 · 运行检测",
+                                                            "fontSize":  22,
+                                                            "fontFamily":  "IBM Plex Mono",
+                                                            "color":  "#8a9ab8",
+                                                            "position":  {
+                                                                             "x":  "8%",
+                                                                             "y":  "18%"
+                                                                         },
+                                                            "animation":  {
+                                                                              "type":  "fade-in",
+                                                                              "delay":  0.5,
+                                                                              "durationInSeconds":  0.7,
+                                                                              "easing":  "easeInOut"
+                                                                          }
+                                                        },
+                                                        {
+                                                            "type":  "image",
+                                                            "src":  "/assets/rumor-upload.png",
+                                                            "position":  {
+                                                                             "x":  "62%",
+                                                                             "y":  "54%"
+                                                                         },
+                                                            "width":  "38%",
+                                                            "anchor":  "center",
+                                                            "cornerRadius":  14,
+                                                            "shadow":  "0 24px 60px rgba(0,0,0,0.45)",
+                                                            "stroke":  "1px solid rgba(255,255,255,0.08)",
+                                                            "animation":  {
+                                                                              "type":  "scale-in",
+                                                                              "delay":  0.7,
+                                                                              "springConfig":  {
+                                                                                                   "damping":  200
+                                                                                               }
+                                                                          }
+                                                        },
+                                                        {
+                                                            "type":  "step-list",
+                                                            "items":  [
+                                                                          "1) 数据上传（JSON/CSV）",
+                                                                          "2) 传播图预测（Mock）",
+                                                                          "3) 六维理由生成（Real LLM）"
+                                                                      ],
+                                                            "fontSize":  22,
+                                                            "fontFamily":  "IBM Plex Mono",
+                                                            "color":  "#dde6f5",
+                                                            "position":  {
+                                                                             "x":  "8%",
+                                                                             "y":  "34%"
+                                                                         },
+                                                            "animation":  {
+                                                                              "type":  "fade-in",
+                                                                              "delay":  1.4,
+                                                                              "durationInSeconds":  0.8,
+                                                                              "easing":  "easeInOut"
+                                                                          }
+                                                        },
+                                                        {
+                                                            "type":  "badge",
+                                                            "content":  "POST_ID: 3f2a · 微博",
+                                                            "backgroundColor":  "rgba(255,69,96,0.10)",
+                                                            "borderColor":  "rgba(255,69,96,0.35)",
+                                                            "color":  "#ff4560",
+                                                            "position":  {
+                                                                             "x":  "8%",
+                                                                             "y":  "66%"
+                                                                         },
+                                                            "animation":  {
+                                                                              "type":  "fade-in",
+                                                                              "delay":  2.2,
+                                                                              "durationInSeconds":  0.6,
+                                                                              "easing":  "easeInOut"
+                                                                          }
+                                                        }
+                                                    ]
+                                   },
+                       "audio":  {
+                                     "voiceover":  "我们先进入谣言早期检测模块。上传样本后，选择检测截点，例如发布后三十分钟，系统会生成传播图预测，并调用 LLM 输出六个维度的可解释理由。",
+                                     "ttsFile":  "audio/scene4.mp3"
+                                 },
+                       "subtitles":  [
+                                         {
+                                             "text":  "我们先进入谣言早期检测模块。",
+                                             "startSec":  0.0,
+                                             "endSec":  2.3
+                                         },
+                                         {
+                                             "text":  "上传样本后，选择检测截点，",
+                                             "startSec":  2.3,
+                                             "endSec":  5.0
+                                         },
+                                         {
+                                             "text":  "例如发布后三十分钟。",
+                                             "startSec":  5.0,
+                                             "endSec":  6.2
+                                         },
+                                         {
+                                             "text":  "系统生成传播图预测，并调用 LLM 输出可解释理由。",
+                                             "startSec":  6.2,
+                                             "endSec":  12.0
+                                         }
+                                     ],
+                       "transitionToNextScene":  {
+                                                     "type":  "fade",
+                                                     "durationInSeconds":  0.8
+                                                 }
+                   },
+                   {
+                       "sceneNumber":  5,
+                       "title":  "Rumor Module - Graph + Rationales + Export",
+                       "durationInSeconds":  16,
+                       "visuals":  {
+                                       "background":  "#06080f",
+                                       "elements":  [
+                                                        {
+                                                            "type":  "text",
+                                                            "content":  "结果呈现：传播图 + 风险分数 + 六维理由",
+                                                            "fontSize":  38,
+                                                            "fontFamily":  "Noto Serif SC",
+                                                            "color":  "#dde6f5",
+                                                            "position":  {
+                                                                             "x":  "8%",
+                                                                             "y":  "12%"
+                                                                         },
+                                                            "maxWidth":  "70%",
+                                                            "animation":  {
+                                                                              "type":  "slide-in",
+                                                                              "direction":  "from-left",
+                                                                              "durationInSeconds":  0.8,
+                                                                              "easing":  "easeOut"
+                                                                          }
+                                                        },
+                                                        {
+                                                            "type":  "image",
+                                                            "src":  "/assets/rumor-graph.png",
+                                                            "position":  {
+                                                                             "x":  "30%",
+                                                                             "y":  "54%"
+                                                                         },
+                                                            "width":  "34%",
+                                                            "anchor":  "center",
+                                                            "cornerRadius":  14,
+                                                            "shadow":  "0 22px 55px rgba(0,0,0,0.45)",
+                                                            "stroke":  "1px solid rgba(255,255,255,0.08)",
+                                                            "animation":  {
+                                                                              "type":  "scale-in",
+                                                                              "delay":  0.6,
+                                                                              "springConfig":  {
+                                                                                                   "damping":  200
+                                                                                               }
+                                                                          }
+                                                        },
+                                                        {
+                                                            "type":  "image",
+                                                            "src":  "/assets/rumor-analysis.png",
+                                                            "position":  {
+                                                                             "x":  "68%",
+                                                                             "y":  "54%"
+                                                                         },
+                                                            "width":  "34%",
+                                                            "anchor":  "center",
+                                                            "cornerRadius":  14,
+                                                            "shadow":  "0 22px 55px rgba(0,0,0,0.45)",
+                                                            "stroke":  "1px solid rgba(255,255,255,0.08)",
+                                                            "animation":  {
+                                                                              "type":  "scale-in",
+                                                                              "delay":  0.9,
+                                                                              "springConfig":  {
+                                                                                                   "damping":  200
+                                                                                               }
+                                                                          }
+                                                        },
+                                                        {
+                                                            "type":  "callout",
+                                                            "title":  "六维理由（LLM Real）",
+                                                            "content":  "R1 来源与背景\nR2 极端语言\nR3 逻辑一致性\nR4 动机意图\nR5 情感倾向\nR6 可信度评估",
+                                                            "fontFamily":  "IBM Plex Mono",
+                                                            "position":  {
+                                                                             "x":  "8%",
+                                                                             "y":  "76%"
+                                                                         },
+                                                            "width":  "40%",
+                                                            "animation":  {
+                                                                              "type":  "fade-in",
+                                                                              "delay":  1.6,
+                                                                              "durationInSeconds":  0.8,
+                                                                              "easing":  "easeInOut"
+                                                                          }
+                                                        },
+                                                        {
+                                                            "type":  "ui-step",
+                                                            "content":  "支持：结果列表 · 人工复核 · PDF 导出",
+                                                            "fontSize":  22,
+                                                            "fontFamily":  "IBM Plex Mono",
+                                                            "color":  "#8a9ab8",
+                                                            "position":  {
+                                                                             "x":  "52%",
+                                                                             "y":  "78%"
+                                                                         },
+                                                            "animation":  {
+                                                                              "type":  "fade-in",
+                                                                              "delay":  2.0,
+                                                                              "durationInSeconds":  0.8,
+                                                                              "easing":  "easeInOut"
+                                                                          }
+                                                        }
+                                                    ]
+                                   },
+                       "audio":  {
+                                     "voiceover":  "检测完成后，页面会同时呈现传播图结构、风险分数和六维理由。分析员可以从结果列表进入详情，进行人工复核，并一键导出 PDF 报告用于留档与汇报。",
+                                     "ttsFile":  "audio/scene5.mp3"
+                                 },
+                       "subtitles":  [
+                                         {
+                                             "text":  "检测完成后，页面会同时呈现传播图结构、风险分数和六维理由。",
+                                             "startSec":  0.0,
+                                             "endSec":  6.0
+                                         },
+                                         {
+                                             "text":  "分析员可以从结果列表进入详情，进行人工复核，",
+                                             "startSec":  6.0,
+                                             "endSec":  11.0
+                                         },
+                                         {
+                                             "text":  "并一键导出 PDF 报告用于留档与汇报。",
+                                             "startSec":  11.0,
+                                             "endSec":  16.0
+                                         }
+                                     ],
+                       "transitionToNextScene":  {
+                                                     "type":  "wipe",
+                                                     "durationInSeconds":  0.9,
+                                                     "direction":  "from-right"
+                                                 }
+                   },
+                   {
+                       "sceneNumber":  6,
+                       "title":  "CTA + Next",
+                       "durationInSeconds":  8,
+                       "visuals":  {
+                                       "background":  "#060c18",
+                                       "elements":  [
+                                                        {
+                                                            "type":  "text",
+                                                            "content":  "下一步：对接后端接口 /api/v1",
+                                                            "fontSize":  44,
+                                                            "fontFamily":  "Noto Serif SC",
+                                                            "fontWeight":  "bold",
+                                                            "color":  "#dde6f5",
+                                                            "position":  {
+                                                                             "x":  "center",
+                                                                             "y":  "38%"
+                                                                         },
+                                                            "animation":  {
+                                                                              "type":  "scale-in",
+                                                                              "springConfig":  {
+                                                                                                   "damping":  200
+                                                                                               }
+                                                                          }
+                                                        },
+                                                        {
+                                                            "type":  "text",
+                                                            "content":  "统一返回结构 · 错误码体系 · 可选 JWT 鉴权",
+                                                            "fontSize":  24,
+                                                            "fontFamily":  "IBM Plex Mono",
+                                                            "color":  "#8a9ab8",
+                                                            "position":  {
+                                                                             "x":  "center",
+                                                                             "y":  "49%"
+                                                                         },
+                                                            "animation":  {
+                                                                              "type":  "fade-in",
+                                                                              "delay":  0.7,
+                                                                              "durationInSeconds":  0.9,
+                                                                              "easing":  "easeInOut"
+                                                                          }
+                                                        },
+                                                        {
+                                                            "type":  "text",
+                                                            "content":  "让演示变成可联调的前后端分离工程",
+                                                            "fontSize":  26,
+                                                            "fontFamily":  "IBM Plex Mono",
+                                                            "color":  "#4a9eff",
+                                                            "position":  {
+                                                                             "x":  "center",
+                                                                             "y":  "58%"
+                                                                         },
+                                                            "animation":  {
+                                                                              "type":  "typewriter",
+                                                                              "charactersPerSecond":  18,
+                                                                              "pauseAfterComplete":  0.2
+                                                                          }
+                                                        }
+                                                    ]
+                                   },
+                       "audio":  {
+                                     "voiceover":  "这就是课题组工具集平台的演示路径。下一步只需要把页面对接到统一的 /api/v1 接口，就能变成可联调的前后端分离工程。",
+                                     "ttsFile":  "audio/scene6.mp3"
+                                 },
+                       "subtitles":  [
+                                         {
+                                             "text":  "这就是课题组工具集平台的演示路径。",
+                                             "startSec":  0.0,
+                                             "endSec":  2.7
+                                         },
+                                         {
+                                             "text":  "下一步只需要把页面对接到统一的 /api/v1 接口，",
+                                             "startSec":  2.7,
+                                             "endSec":  6.2
+                                         },
+                                         {
+                                             "text":  "就能变成可联调的前后端分离工程。",
+                                             "startSec":  6.2,
+                                             "endSec":  8.0
+                                         }
+                                     ],
+                       "transitionToNextScene":  null
+                   }
+               ],
+    "requiredAssets":  {
+                           "images":  [
+                                          "/assets/platform-index.png",
+                                          "/assets/platform-login.png",
+                                          "/assets/rumor-upload.png",
+                                          "/assets/rumor-graph.png",
+                                          "/assets/rumor-analysis.png"
+                                      ],
+                           "videos":  [
+
+                                      ],
+                           "audio":  [
+                                         "audio/scene1.mp3",
+                                         "audio/scene2.mp3",
+                                         "audio/scene3.mp3",
+                                         "audio/scene4.mp3",
+                                         "audio/scene5.mp3",
+                                         "audio/scene6.mp3"
+                                     ],
+                           "fonts":  [
+                                         "Playfair Display",
+                                         "IBM Plex Mono",
+                                         "Noto Serif SC"
+                                     ],
+                           "logos":  [
+
+                                     ]
+                       },
+    "technicalRequirements":  {
+                                  "remotionPackages":  [
+                                                           "@remotion/transitions",
+                                                           "zod"
+                                                       ],
+                                  "thirdPartyLibraries":  [
+
+                                                          ],
+                                  "ttsCommands":  [
+                                                      "edge-tts --voice zh-CN-YunyangNeural --rate \"+5%\" --pitch \"+0Hz\" --text \"欢迎来到课题组工具集平台。把三套研究系统整合成一个统一入口，快速演示从上传到结果导出的完整闭环。\" --write-media public/audio/scene1.mp3 --write-subtitles public/audio/scene1.vtt",
+                                                      "edge-tts --voice zh-CN-YunyangNeural --rate \"+5%\" --pitch \"+0Hz\" --text \"平台首页提供统一入口和任务概览。三个模块以独立工作台呈现。深度学习推断全部用 Mock 返回，但 LLM 的理由生成与原理性说明走真实调用，保证演示可信度。\" --write-media public/audio/scene2.mp3 --write-subtitles public/audio/scene2.vtt",
+                                                      "edge-tts --voice zh-CN-YunyangNeural --rate \"+5%\" --pitch \"+0Hz\" --text \"进入平台后，先通过统一登录入口。演示阶段可以先跳过真实鉴权，但接口层按 JWT 与 RBAC 预留了可扩展空间。\" --write-media public/audio/scene3.mp3 --write-subtitles public/audio/scene3.vtt",
+                                                      "edge-tts --voice zh-CN-YunyangNeural --rate \"+5%\" --pitch \"+0Hz\" --text \"我们先进入谣言早期检测模块。上传样本后，选择检测截点，例如发布后三十分钟，系统会生成传播图预测，并调用 LLM 输出六个维度的可解释理由。\" --write-media public/audio/scene4.mp3 --write-subtitles public/audio/scene4.vtt",
+                                                      "edge-tts --voice zh-CN-YunyangNeural --rate \"+5%\" --pitch \"+0Hz\" --text \"检测完成后，页面会同时呈现传播图结构、风险分数和六维理由。分析员可以从结果列表进入详情，进行人工复核，并一键导出 PDF 报告用于留档与汇报。\" --write-media public/audio/scene5.mp3 --write-subtitles public/audio/scene5.vtt",
+                                                      "edge-tts --voice zh-CN-YunyangNeural --rate \"+5%\" --pitch \"+0Hz\" --text \"这就是课题组工具集平台的演示路径。下一步只需要把页面对接到统一的 /api/v1 接口，就能变成可联调的前后端分离工程。\" --write-media public/audio/scene6.mp3 --write-subtitles public/audio/scene6.vtt"
+                                                  ]
+                              }
+}

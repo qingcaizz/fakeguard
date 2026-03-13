@@ -21,3 +21,27 @@ __pycache__/
 
 # Node
 node_modules/
+
+# 日志文件
+*.log
+backend.log
+frontend.log
+
+# 运行时截图（E2E测试产生）
+*.png
+*.jpg
+*.jpeg
+
+# Claude/Playwright 本地工具
+.claude/settings.local.json
+.playwright-mcp/
+
+# Remotion 视频产物
+remotion-video/
+
+# 环境变量模板（保留示例，排除真实密钥）
+# .env 已在上方排除
+
+# Excel 测试数据（含公司财务信息）
+tools/fraud/test/*.xlsx
+tools/fraud/test/*.xls
