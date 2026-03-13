@@ -50,16 +50,17 @@ def batch_detect():
     if len(items) > 50:
         return jsonify(make_err(40001, "batch size exceeds limit of 50")), 400
 
+    # 预校验：所有条目必须有text
+    for i, item in enumerate(items):
+        if not item.get("text", "").strip():
+            return jsonify(make_err(40001, f"items[{i}].text is required")), 400
+
     task_id = str(uuid.uuid4())
-    db = get_db()
+    docs = []
     results = []
 
     for item in items:
-        text = item.get("text", "").strip()
-        if not text:
-            results.append({"error": "text is required"})
-            continue
-
+        text = item["text"].strip()
         image = item.get("image")
         modal_status = "multimodal" if image else "text_only"
         result = detect_news(text, modal_status)
@@ -76,7 +77,10 @@ def batch_detect():
             "created_at": now_iso(),
             **result,
         }
-        db.news_items.insert_one(doc)
+        docs.append(doc)
         results.append({"result_id": result_id, **result})
+
+    db = get_db()
+    db.news_items.insert_many(docs)
 
     return jsonify(make_ok({"task_id": task_id, "results": results, "total": len(results)}))
