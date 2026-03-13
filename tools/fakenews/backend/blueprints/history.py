@@ -1,4 +1,5 @@
-from flask import Blueprint, request, jsonify, current_app
+from flask import Blueprint, request, jsonify
+from db import get_db
 from utils import make_ok, make_err
 
 history_bp = Blueprint("history", __name__)
@@ -22,10 +23,10 @@ def get_history():
         if end_time:
             query["created_at"]["$lte"] = end_time
 
-    database = current_app.extensions["db"]
-    total = database.news_items.count_documents(query)
+    db = get_db()
+    total = db.news_items.count_documents(query)
     items = list(
-        database.news_items.find(query, {"_id": 0})
+        db.news_items.find(query, {"_id": 0})
         .sort("created_at", -1)
         .skip((page - 1) * page_size)
         .limit(page_size)
