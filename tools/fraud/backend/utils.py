@@ -2,7 +2,7 @@ import hashlib, uuid
 from datetime import datetime, timezone
 
 def make_ok(data=None):
-    return {"code": 0, "message": "ok", "request_id": str(uuid.uuid4()), "data": data or {}}
+    return {"code": 0, "message": "ok", "request_id": str(uuid.uuid4()), "data": data if data is not None else {}}
 
 def make_err(code, message):
     return {"code": code, "message": message, "request_id": str(uuid.uuid4()), "data": {}}
