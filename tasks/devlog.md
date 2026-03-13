@@ -171,3 +171,11 @@ python app.py  # 监听 http://0.0.0.0:5001
 - stats视图：4个KPI卡片，pie/bar/line三图表，进入时自动loadStats()
 - API BASE：http://localhost:5002/api/v1/fakenews，api()函数统一封装
 - toast通知：成功绿/错误红/信息蓝，3秒自动消失
+
+### 2026-03-13 模块B [联调验证] Playwright前后端联调通过
+- 启动后端 python app.py（端口5002）+ 前端 python -m http.server 8081
+- DETECT视图：输入谣言性文本，API返回REAL/68.7%，仪表盘/雷达图/进度条/详情全部正确渲染
+- BATCH视图：4条新闻批量检测，结果表格FAKE红/REAL绿标签，confidence/fake_prob数据正确
+- HISTORY视图：检测记录从MongoDB读取并展示，result_id/label/confidence/时间戳准确
+- STATS视图：total=5/real=5（累计数据），饼图/柱状图/7天折线图全部渲染
+- 全量30个pytest通过，前后端API联调验证完毕
