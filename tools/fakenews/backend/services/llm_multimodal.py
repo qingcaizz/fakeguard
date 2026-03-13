@@ -124,6 +124,8 @@ def detect_multimodal_llm(text: str, image: dict | None = None) -> dict:
             "real_prob": real_prob,
             "confidence": confidence,
             "modal_status": modal_status,
+            "llm_used": True,
+            "llm_model": OPENROUTER_VISION_MODEL,
             "feature_scores": {
                 "text_score": round(float(feature_scores.get("text_score", 0.5)), 4),
                 "image_score": feature_scores.get("image_score"),
@@ -137,11 +139,21 @@ def detect_multimodal_llm(text: str, image: dict | None = None) -> dict:
         }
 
     except Exception as e:
-        # 失败时回退mock，记录错误
+        # 失败时回退mock，记录错误原因
         import traceback
         traceback.print_exc()
-        print(f"[LLM multimodal] 调用失败，回退mock: {e}")
-        return _fallback_mock(text, modal_status)
+        err_msg = str(e)
+        if "429" in err_msg:
+            reason = "LLM_RATE_LIMITED"
+        elif "timeout" in err_msg.lower():
+            reason = "LLM_TIMEOUT"
+        else:
+            reason = "LLM_ERROR"
+        print(f"[LLM multimodal] 调用失败({reason})，回退mock: {e}")
+        result = _fallback_mock(text, modal_status)
+        result["llm_used"] = False
+        result["llm_fallback_reason"] = reason
+        return result
 
 
 def _fallback_mock(text: str, modal_status: str) -> dict:
