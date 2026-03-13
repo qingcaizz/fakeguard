@@ -5,6 +5,7 @@ from config import MONGO_URI, MONGO_DB
 _client = None
 _lock = threading.Lock()
 
+
 def get_db():
     global _client
     if _client is None:

@@ -3,9 +3,14 @@ from flask_cors import CORS
 from config import PORT
 from utils import make_err
 
+
 def create_app():
     app = Flask(__name__)
     CORS(app)
+
+    # 在应用创建时获取db实例，测试时可通过patch db.get_db来注入mock
+    import db as _db
+    app.extensions["db"] = _db.get_db()
 
     from blueprints.detect import detect_bp
     from blueprints.tasks import tasks_bp
@@ -28,6 +33,7 @@ def create_app():
         return jsonify(make_err(50001, str(e))), 500
 
     return app
+
 
 if __name__ == "__main__":
     app = create_app()
