@@ -27,10 +27,13 @@ node_modules/
 backend.log
 frontend.log
 
-# 运行时截图（E2E测试产生）
+# 运行时截图（E2E测试产生，根目录散落截图）
 *.png
 *.jpg
 *.jpeg
+# 但保留 docs/screenshots/ 下的展示截图
+!docs/screenshots/*.png
+!docs/screenshots/*.jpg
 
 # Claude/Playwright 本地工具
 .claude/settings.local.json
