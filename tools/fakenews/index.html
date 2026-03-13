@@ -850,6 +850,39 @@
     }
     .tag.multimodal { background: rgba(74,158,255,0.1); color: var(--blue); border: 1px solid rgba(74,158,255,0.2); }
     .tag.text-only  { background: rgba(255,255,255,0.04); color: var(--text-dim); border: 1px solid var(--border); }
+    .img-drop-zone {
+      border: 1px dashed var(--border2);
+      border-radius: 6px;
+      padding: 16px;
+      cursor: pointer;
+      transition: border-color 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      min-height: 80px;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+    .img-drop-zone:hover { border-color: var(--red); }
+    .img-tab {
+      padding: 4px 12px;
+      font-size: 10px;
+      font-family: var(--mono);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      cursor: pointer;
+      letter-spacing: 0.06em;
+      border-radius: 3px;
+      transition: all 0.15s;
+    }
+    .img-tab.active {
+      border-color: var(--red);
+      color: var(--red);
+      background: var(--red-dim);
+    }
   </style>
 </head>
 <body>
@@ -936,8 +969,28 @@
               <textarea id="detect-text" placeholder="请输入待检测的新闻文本内容..."></textarea>
             </div>
             <div class="field">
-              <label>图片 URL <span style="color:var(--text-dim)">(可选，提供后启用多模态检测)</span></label>
-              <input type="text" id="detect-image" placeholder="https://example.com/image.jpg">
+              <label>图片（可选，提供后启用多模态检测）</label>
+              <!-- 上传模式切换 -->
+              <div class="img-mode-tabs" style="display:flex;gap:8px;margin-bottom:8px;">
+                <button class="img-tab active" id="tab-url" onclick="switchImgMode('url')" type="button">链接 URL</button>
+                <button class="img-tab" id="tab-upload" onclick="switchImgMode('upload')" type="button">上传文件</button>
+              </div>
+              <!-- URL输入 -->
+              <div id="img-url-panel">
+                <input type="text" id="image-url" class="input" placeholder="https://example.com/image.jpg">
+              </div>
+              <!-- 文件上传 -->
+              <div id="img-upload-panel" style="display:none;">
+                <div id="img-drop-zone" class="img-drop-zone" onclick="document.getElementById('image-file').click()">
+                  <input type="file" id="image-file" accept="image/*" style="display:none" onchange="handleImageFile(this)">
+                  <div id="img-placeholder">
+                    <span style="font-size:24px">📷</span>
+                    <span>点击选择图片或拖拽到此处</span>
+                    <span style="font-size:11px;color:var(--text-dim)">支持 JPG / PNG / WebP / GIF</span>
+                  </div>
+                  <img id="img-preview" style="display:none;max-width:100%;max-height:200px;border-radius:4px;">
+                </div>
+              </div>
             </div>
             <button class="btn btn-primary" id="detect-btn" onclick="doDetect()">
               <span id="detect-btn-icon">&#9654;</span>
@@ -1282,12 +1335,34 @@
 
   // ===== VIEW 1: DETECT =====
   let gaugeChart, radarChart;
+  let _imageBase64 = null;  // 存储上传的base64数据
+
+  function switchImgMode(mode) {
+    document.getElementById('img-url-panel').style.display = mode === 'url' ? '' : 'none';
+    document.getElementById('img-upload-panel').style.display = mode === 'upload' ? '' : 'none';
+    document.getElementById('tab-url').classList.toggle('active', mode === 'url');
+    document.getElementById('tab-upload').classList.toggle('active', mode === 'upload');
+    if (mode === 'url') _imageBase64 = null;
+  }
+
+  function handleImageFile(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      _imageBase64 = e.target.result;  // 含 data:image/jpeg;base64,xxx
+      document.getElementById('img-placeholder').style.display = 'none';
+      const preview = document.getElementById('img-preview');
+      preview.src = _imageBase64;
+      preview.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  }
 
   async function doDetect() {
     const text = document.getElementById('detect-text').value.trim();
     if (!text) { showToast('请输入新闻文本', 'error'); return; }
 
-    const imageUrl = document.getElementById('detect-image').value.trim();
     const btn = document.getElementById('detect-btn');
     const btnIcon = document.getElementById('detect-btn-icon');
     const btnText = document.getElementById('detect-btn-text');
@@ -1298,7 +1373,15 @@
 
     try {
       const payload = { text };
-      if (imageUrl) payload.image_url = imageUrl;
+      const urlVal = document.getElementById('image-url')?.value?.trim();
+      let image = null;
+      if (_imageBase64) {
+        const base64Data = _imageBase64.split(',')[1];
+        image = { base64: base64Data };
+      } else if (urlVal) {
+        image = { url: urlVal };
+      }
+      if (image) payload.image = image;
       const data = await api('POST', '/detect', payload);
       renderDetectResult(data);
       showToast('检测完成', 'success');

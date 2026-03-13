@@ -17,7 +17,11 @@ def single_detect():
     image = body.get("image")
     modal_status = "multimodal" if image else "text_only"
 
-    result = detect_news(text, modal_status)
+    if modal_status == "multimodal":
+        from services.llm_multimodal import detect_multimodal_llm
+        result = detect_multimodal_llm(text, image)
+    else:
+        result = detect_news(text, modal_status)
 
     task_id = str(uuid.uuid4())
     result_id = str(uuid.uuid4())
