@@ -179,3 +179,53 @@ python app.py  # 监听 http://0.0.0.0:5001
 - HISTORY视图：检测记录从MongoDB读取并展示，result_id/label/confidence/时间戳准确
 - STATS视图：total=5/real=5（累计数据），饼图/柱状图/7天折线图全部渲染
 - 全量30个pytest通过，前后端API联调验证完毕
+
+---
+
+### 2026-03-13 模块C [节点1] 基础设施层创建
+- 创建 tools/fraud/backend/ 目录结构
+- app.py（Flask/CORS/4个蓝图/端口5003）、config.py、db.py(复制)、utils.py(复制)
+- requirements.txt、.env.example、占位蓝图文件
+- 验收：python -c "from app import create_app; create_app()" 输出OK
+
+### 2026-03-13 模块C [节点2] Mock DAMF服务TDD完成
+- 先写8个单元测试（test_mock_damf.py），确认ImportError失败
+- 实现services/mock_damf.py：确定性hash，7组指标评分，risk_label/confidence/rationale
+- 关键修复：created_at导致test_deterministic失败，移除该字段确保完全确定性
+- 8个测试全部通过
+
+### 2026-03-13 模块C [节点3] 财报管理接口TDD完成
+- TDD：先写10个集成测试，确认404失败后实现blueprints/reports.py
+- POST /reports/upload，POST /reports/{id}/upload-indicators，POST /reports/{id}/extract-chapters
+- GET /reports（多维检索+分页），GET /reports/{id}（含indicators+chapters）
+- 关键修复：Mock cursor不支持链式sort/skip/limit，加try/except兼容
+- 10个测试全部通过
+
+### 2026-03-13 模块C [节点4] LLM原理性说明+分类接口TDD完成
+- 实现services/llm_fraud.py：generate_logic（OpenRouter）+ classify_cot（CoT JSON输出）
+- 实现blueprints/logic.py：POST /reports/{id}/generate-logic（Real LLM+Mock fallback）
+- 实现blueprints/classify.py：POST /classify/llm + POST /classify/damf + GET /results + GET /results/{id}
+- 8个测试全部通过，全量18个测试通过
+
+### 2026-03-13 模块C [节点5] 统计接口TDD完成，全量测试通过
+- TDD：先写4个统计测试，实现blueprints/stats.py
+- GET /stats/industry-distribution（MongoDB aggregate环形图数据）
+- GET /stats/risk-overview（总数/高风险/正常/高风险率/7日趋势）
+- 关键修复：utils.py中 make_ok(data or {}) 对空列表[]返回{}的bug → 改为 data if data is not None else {}
+- 全量30个测试通过
+
+### 2026-03-13 模块C [节点6] 前端单文件HTML创建
+- 创建 tools/fraud/index.html（85KB，2452行）
+- Bloomberg Terminal × 金融审计局风格：深海军蓝#0a0e1a + 财务金#d4a843 + Cormorant Garamond衬线字体
+- 顶部滚动Ticker栏、背景细格纹、SVG圆环置信度、打字机效果渲染原理性说明
+- 5个视图：REPORTS（行业分布图）/ PREPROCESS（7组指标分组输入）/ LOGIC（打字机渲染）/ CLASSIFY（双路径并排对比）/ STATS（4KPI+3图表）
+
+### 2026-03-13 模块C [联调验证] 前后端联调通过
+- 启动后端 python app.py（端口5003）+ 前端 python -m http.server 8082
+- 上传财报（浦发银行600000）→ 章节提取 → DAMF判别（Normal/0.788）
+- LLM原理性说明：真实调用 qwen/qwen-vl-plus，llm_used=true，生成专业审计分析文本
+- LLM-CoT判别：真实LLM输出 risk_label/confidence/rationale
+- REPORTS视图：行业分布环形图正常渲染，财报列表正确显示
+- STATS视图：KPI卡片+3个ECharts图表全部渲染
+- 前端Bug修复：列表字段名 items vs reports，已修复
+- 关键决策：文本LLM模型使用 qwen/qwen-vl-plus（qwen2.5-72b-instruct:free 模型名无效）
