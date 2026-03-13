@@ -36,8 +36,17 @@ frontend.log
 !docs/screenshots/*.jpg
 
 # Claude/Playwright 本地工具
-.claude/settings.local.json
+.claude/
 .playwright-mcp/
+
+# 内部开发文档（不对外公开）
+CLAUDE.md
+tasks/
+docs/superpowers/
+docs/ui-demo.*/
+docs/PRD.md
+docs/remotion-script*.json
+ai上下文文件/
 
 # Remotion 视频产物
 remotion-video/

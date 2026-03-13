@@ -1,8 +1,8 @@
-# Verifai
+# FakeGuard
 
-**AI-powered misinformation & financial fraud detection platform**
+**虚假信息鉴别平台 · Fake Information Detection Platform**
 
-> 集谣言溯源、虚假新闻核查、财务舞弊识别于一体的多模态智能检测平台。融合图神经网络、多模态视觉模型与 LLM 推理链，覆盖社交媒体到资本市场的多维度信息核查场景。
+> 集谣言检测、虚假新闻核查、财务舞弊识别于一体的多模态 AI 检测平台，覆盖社交媒体谣言传播溯源、图文多模态新闻真实性判断与上市公司财务报告舞弊智能识别三大场景。
 
 ---
 
