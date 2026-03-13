@@ -1,0 +1,2452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>财务舞弊识别系统 | Financial Fraud Detection</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Serif+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<style>
+/* ===== CSS变量 ===== */
+:root {
+    --bg-primary: #0a0e1a;
+    --bg-secondary: #0f1420;
+    --bg-card: #141b2d;
+    --bg-card-hover: #1a2238;
+    --accent-gold: #d4a843;
+    --accent-gold-dim: rgba(212, 168, 67, 0.15);
+    --accent-gold-border: rgba(212, 168, 67, 0.3);
+    --accent-gold-glow: rgba(212, 168, 67, 0.5);
+    --text-primary: #e8dcc8;
+    --text-secondary: #9a8f7a;
+    --text-muted: #5a5347;
+    --success: #10b981;
+    --success-dim: rgba(16, 185, 129, 0.15);
+    --danger: #ef4444;
+    --danger-dim: rgba(239, 68, 68, 0.15);
+    --warning: #f59e0b;
+    --info-blue: #3b82f6;
+    --info-purple: #8b5cf6;
+    --font-display: 'Cormorant Garamond', 'Noto Serif SC', serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --font-cn: 'Noto Serif SC', serif;
+    --border-radius: 4px;
+    --transition: 0.2s ease;
+}
+
+/* ===== 全局重置 ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+    height: 100%;
+    overflow: hidden;
+}
+
+body {
+    background-color: var(--bg-primary);
+    background-image:
+        linear-gradient(rgba(212, 168, 67, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212, 168, 67, 0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    color: var(--text-primary);
+    font-family: var(--font-cn);
+    display: flex;
+    flex-direction: column;
+}
+
+/* ===== 滚动Ticker栏 ===== */
+.ticker-bar {
+    background: var(--accent-gold);
+    color: #0a0e1a;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    height: 26px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    flex-shrink: 0;
+    letter-spacing: 0.05em;
+}
+
+.ticker-content {
+    display: inline-block;
+    animation: ticker-scroll 40s linear infinite;
+    padding-left: 100%;
+}
+
+@keyframes ticker-scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
+}
+
+/* ===== 顶部Header ===== */
+.header {
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--accent-gold-border);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    height: 56px;
+    flex-shrink: 0;
+    gap: 32px;
+}
+
+.logo-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.logo-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--accent-gold-dim);
+    border: 1px solid var(--accent-gold-border);
+    border-radius: var(--border-radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: var(--accent-gold);
+    position: relative;
+    overflow: hidden;
+}
+
+.logo-icon::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(45deg, transparent, rgba(212,168,67,0.15), transparent);
+    animation: shimmer 3s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+    0% { transform: translateX(-100%) rotate(45deg); }
+    100% { transform: translateX(100%) rotate(45deg); }
+}
+
+.logo-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.logo-title {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--accent-gold);
+    letter-spacing: 0.05em;
+    line-height: 1.1;
+}
+
+.logo-subtitle {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--text-muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+}
+
+/* 导航 */
+.nav {
+    display: flex;
+    gap: 4px;
+    flex: 1;
+    justify-content: center;
+}
+
+.nav-btn {
+    padding: 6px 16px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--border-radius);
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all var(--transition);
+    white-space: nowrap;
+}
+
+.nav-btn:hover {
+    color: var(--accent-gold);
+    border-color: var(--accent-gold-border);
+    background: var(--accent-gold-dim);
+}
+
+.nav-btn.active {
+    color: var(--accent-gold);
+    border-color: var(--accent-gold);
+    background: var(--accent-gold-dim);
+    box-shadow: 0 0 8px var(--accent-gold-glow);
+}
+
+.system-status {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--success);
+    animation: pulse-dot 2s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+}
+
+/* ===== 主内容区 ===== */
+.main-content {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+}
+
+.view {
+    display: none;
+    height: 100%;
+    overflow-y: auto;
+    padding: 20px 24px;
+}
+
+.view.active { display: block; }
+
+/* 自定义滚动条 */
+.view::-webkit-scrollbar { width: 4px; }
+.view::-webkit-scrollbar-track { background: var(--bg-secondary); }
+.view::-webkit-scrollbar-thumb { background: var(--accent-gold-border); border-radius: 2px; }
+
+/* ===== 通用组件 ===== */
+.section-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--accent-gold);
+    letter-spacing: 0.08em;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent-gold-border), transparent);
+}
+
+.card {
+    background: var(--bg-card);
+    border: 1px solid rgba(212, 168, 67, 0.12);
+    border-radius: var(--border-radius);
+    padding: 16px;
+    transition: border-color var(--transition);
+}
+
+.card:hover { border-color: var(--accent-gold-border); }
+
+/* 按钮 */
+.btn {
+    padding: 8px 18px;
+    border: 1px solid;
+    border-radius: var(--border-radius);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all var(--transition);
+    white-space: nowrap;
+}
+
+.btn-gold {
+    background: var(--accent-gold-dim);
+    border-color: var(--accent-gold);
+    color: var(--accent-gold);
+}
+
+.btn-gold:hover {
+    background: var(--accent-gold);
+    color: var(--bg-primary);
+    box-shadow: 0 0 12px var(--accent-gold-glow);
+}
+
+.btn-success {
+    background: var(--success-dim);
+    border-color: var(--success);
+    color: var(--success);
+}
+
+.btn-success:hover {
+    background: var(--success);
+    color: var(--bg-primary);
+}
+
+.btn-danger {
+    background: var(--danger-dim);
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
+.btn-danger:hover {
+    background: var(--danger);
+    color: white;
+}
+
+.btn-blue {
+    background: rgba(59,130,246,0.15);
+    border-color: var(--info-blue);
+    color: var(--info-blue);
+}
+
+.btn-blue:hover {
+    background: var(--info-blue);
+    color: white;
+}
+
+.btn-purple {
+    background: rgba(139,92,246,0.15);
+    border-color: var(--info-purple);
+    color: var(--info-purple);
+}
+
+.btn-purple:hover {
+    background: var(--info-purple);
+    color: white;
+}
+
+.btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* 表单控件 */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.form-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.form-control {
+    background: var(--bg-secondary);
+    border: 1px solid rgba(212, 168, 67, 0.2);
+    border-radius: var(--border-radius);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 7px 10px;
+    outline: none;
+    transition: border-color var(--transition);
+    width: 100%;
+}
+
+.form-control:focus { border-color: var(--accent-gold); }
+.form-control option { background: var(--bg-card); }
+
+/* 表格 */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 12px;
+}
+
+.data-table th {
+    background: var(--bg-secondary);
+    color: var(--accent-gold);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--accent-gold-border);
+    white-space: nowrap;
+}
+
+.data-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(212, 168, 67, 0.06);
+    color: var(--text-secondary);
+    vertical-align: middle;
+}
+
+.data-table tr:hover td { background: var(--accent-gold-dim); color: var(--text-primary); }
+
+/* 徽章 */
+.badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.badge-gold { background: var(--accent-gold-dim); color: var(--accent-gold); border: 1px solid var(--accent-gold-border); }
+.badge-success { background: var(--success-dim); color: var(--success); border: 1px solid rgba(16,185,129,0.3); }
+.badge-danger { background: var(--danger-dim); color: var(--danger); border: 1px solid rgba(239,68,68,0.3); }
+.badge-blue { background: rgba(59,130,246,0.15); color: var(--info-blue); border: 1px solid rgba(59,130,246,0.3); }
+.badge-purple { background: rgba(139,92,246,0.15); color: var(--info-purple); border: 1px solid rgba(139,92,246,0.3); }
+
+/* Loading动画 */
+.loading-spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--accent-gold-border);
+    border-top-color: var(--accent-gold);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    vertical-align: middle;
+    margin-right: 6px;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ===== Toast通知 ===== */
+#toast-container {
+    position: fixed;
+    top: 90px;
+    right: 20px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.toast {
+    background: var(--bg-card);
+    border: 1px solid;
+    border-radius: var(--border-radius);
+    padding: 10px 16px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    max-width: 320px;
+    animation: toast-in 0.3s ease;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.toast.success { border-color: var(--success); color: var(--success); }
+.toast.error { border-color: var(--danger); color: var(--danger); }
+.toast.info { border-color: var(--accent-gold); color: var(--accent-gold); }
+
+@keyframes toast-in {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+/* ===== 模态框 ===== */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+}
+
+.modal-overlay.open { display: flex; }
+
+.modal {
+    background: var(--bg-card);
+    border: 1px solid var(--accent-gold-border);
+    border-radius: var(--border-radius);
+    padding: 24px;
+    width: 480px;
+    max-width: 90vw;
+    position: relative;
+    box-shadow: 0 0 40px rgba(212,168,67,0.1);
+}
+
+.modal-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    color: var(--accent-gold);
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--accent-gold-border);
+}
+
+.modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 18px;
+    cursor: pointer;
+    line-height: 1;
+    transition: color var(--transition);
+}
+
+.modal-close:hover { color: var(--accent-gold); }
+
+.modal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.modal-footer {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(212,168,67,0.1);
+}
+
+/* ===== 进度条 ===== */
+.progress-bar-wrap {
+    background: var(--bg-secondary);
+    border: 1px solid rgba(212,168,67,0.15);
+    border-radius: 2px;
+    height: 6px;
+    overflow: hidden;
+    margin-top: 8px;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-gold), #f0c060);
+    border-radius: 2px;
+    transition: width 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.progress-bar-fill::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%; width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    animation: progress-shimmer 1.5s ease infinite;
+}
+
+@keyframes progress-shimmer {
+    to { left: 100%; }
+}
+
+/* ===== SVG环形置信度 ===== */
+.confidence-ring {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.confidence-ring svg { transform: rotate(-90deg); }
+.confidence-ring .ring-track { fill: none; stroke: rgba(212,168,67,0.1); }
+.confidence-ring .ring-fill { fill: none; stroke-linecap: round; transition: stroke-dashoffset 1s ease; }
+.confidence-ring .ring-label {
+    position: absolute;
+    text-align: center;
+    font-family: var(--font-mono);
+}
+
+/* ===== KPI卡片 ===== */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.kpi-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(212,168,67,0.12);
+    border-radius: var(--border-radius);
+    padding: 16px;
+    transition: all var(--transition);
+    position: relative;
+    overflow: hidden;
+}
+
+.kpi-card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--kpi-color, var(--accent-gold));
+}
+
+.kpi-card:hover { border-color: var(--accent-gold-border); }
+
+.kpi-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.kpi-value {
+    font-family: var(--font-mono);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--kpi-color, var(--accent-gold));
+    line-height: 1;
+    margin-bottom: 4px;
+}
+
+.kpi-sub {
+    font-family: var(--font-cn);
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+/* ===== 视图1: REPORTS ===== */
+.reports-toolbar {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.reports-toolbar .form-group { min-width: 160px; }
+
+.reports-layout {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 16px;
+}
+
+.reports-table-wrap {
+    overflow-x: auto;
+}
+
+/* ===== 视图2: PREPROCESS ===== */
+.preprocess-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 16px;
+    height: calc(100% - 0px);
+}
+
+.indicators-group {
+    border: 1px solid rgba(212,168,67,0.1);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.indicators-group-header {
+    background: var(--bg-secondary);
+    padding: 8px 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent-gold);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    user-select: none;
+    transition: background var(--transition);
+}
+
+.indicators-group-header:hover { background: var(--accent-gold-dim); }
+
+.indicators-group-body {
+    padding: 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.indicators-group-body.collapsed { display: none; }
+
+.indicators-group-body .form-control {
+    font-size: 11px;
+    padding: 5px 8px;
+}
+
+/* ===== 视图3: LOGIC ===== */
+.logic-config {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 12px;
+    align-items: flex-end;
+    margin-bottom: 16px;
+}
+
+.logic-result-area {
+    background: var(--bg-secondary);
+    border: 1px solid var(--accent-gold-border);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    min-height: 300px;
+    font-family: var(--font-cn);
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--text-primary);
+    white-space: pre-wrap;
+    position: relative;
+}
+
+.logic-result-area .cursor-blink::after {
+    content: '▋';
+    color: var(--accent-gold);
+    animation: blink 1s step-end infinite;
+}
+
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+.logic-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+/* ===== 视图4: CLASSIFY ===== */
+.classify-select-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.classify-paths {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.classify-path-card {
+    background: var(--bg-card);
+    border: 1px solid;
+    border-radius: var(--border-radius);
+    padding: 20px;
+}
+
+.classify-path-card.blue-path { border-color: rgba(59,130,246,0.3); }
+.classify-path-card.purple-path { border-color: rgba(139,92,246,0.3); }
+
+.classify-path-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.classify-path-title.blue { color: var(--info-blue); }
+.classify-path-title.purple { color: var(--info-purple); }
+
+.classify-path-subtitle {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+}
+
+.risk-label-large {
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 700;
+    text-align: center;
+    margin: 16px 0;
+    letter-spacing: 0.05em;
+}
+
+.risk-normal { color: var(--success); }
+.risk-high { color: var(--danger); }
+
+.classify-result-body {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.classify-result-body.visible { display: flex; }
+
+.reason-text {
+    font-family: var(--font-cn);
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    text-align: left;
+    width: 100%;
+    background: var(--bg-secondary);
+    border-radius: var(--border-radius);
+    padding: 12px;
+    border: 1px solid rgba(212,168,67,0.08);
+    max-height: 120px;
+    overflow-y: auto;
+}
+
+.classify-summary-card {
+    background: var(--bg-card);
+    border: 1px solid var(--accent-gold-border);
+    border-radius: var(--border-radius);
+    padding: 16px;
+    display: none;
+}
+
+.classify-summary-card.visible { display: block; }
+
+/* ===== 视图5: STATS ===== */
+.charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.chart-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(212,168,67,0.12);
+    border-radius: var(--border-radius);
+    padding: 16px;
+}
+
+.chart-card-full {
+    grid-column: 1 / -1;
+}
+
+.chart-title {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+}
+
+.chart-container {
+    width: 100%;
+    height: 240px;
+}
+
+/* 空状态 */
+.empty-state {
+    text-align: center;
+    padding: 48px 16px;
+    color: var(--text-muted);
+}
+
+.empty-state-icon {
+    font-size: 32px;
+    margin-bottom: 12px;
+    opacity: 0.5;
+}
+
+.empty-state-text {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+}
+
+/* checkbox自定义样式 */
+.checkbox-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-secondary);
+    transition: color var(--transition);
+}
+
+.checkbox-item:hover { color: var(--accent-gold); }
+
+.checkbox-item input[type="checkbox"] {
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    background: var(--bg-secondary);
+    border: 1px solid rgba(212,168,67,0.3);
+    border-radius: 2px;
+    cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.checkbox-item input[type="checkbox"]:checked {
+    background: var(--accent-gold);
+    border-color: var(--accent-gold);
+}
+
+.checkbox-item input[type="checkbox"]:checked::after {
+    content: '✓';
+    position: absolute;
+    top: -2px;
+    left: 1px;
+    font-size: 11px;
+    color: var(--bg-primary);
+    font-weight: 700;
+}
+
+/* 分隔线 */
+.divider {
+    border: none;
+    border-top: 1px solid rgba(212,168,67,0.08);
+    margin: 16px 0;
+}
+
+/* 信息卡片 */
+.info-card {
+    background: var(--accent-gold-dim);
+    border: 1px solid var(--accent-gold-border);
+    border-radius: var(--border-radius);
+    padding: 12px 16px;
+}
+
+.info-card-row {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    margin-bottom: 4px;
+}
+
+.info-card-row:last-child { margin-bottom: 0; }
+.info-card-label { color: var(--text-muted); }
+.info-card-value { color: var(--accent-gold); font-weight: 700; }
+
+/* 两列布局工具 */
+.row { display: flex; gap: 12px; }
+.row > * { flex: 1; }
+
+/* 文字省略 */
+.text-ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 水平操作按钮组 */
+.btn-group { display: flex; gap: 6px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<!-- ===== 滚动Ticker栏 ===== -->
+<div class="ticker-bar">
+  <div class="ticker-content" id="tickerContent">
+    FRAUD DETECTION SYSTEM v1.0 &nbsp;|&nbsp;
+    POWERED BY LLM-CoT + DAMF HYBRID &nbsp;|&nbsp;
+    FINANCIAL AUDIT INTELLIGENCE PLATFORM &nbsp;|&nbsp;
+    REAL-TIME RISK ASSESSMENT &nbsp;|&nbsp;
+    SH: 600519 贵州茅台 +2.34% &nbsp;|&nbsp;
+    SH: 000858 五粮液 -0.78% &nbsp;|&nbsp;
+    SZ: 002594 比亚迪 +1.56% &nbsp;|&nbsp;
+    SYSTEM STATUS: OPERATIONAL &nbsp;|&nbsp;
+    MODEL: qwen2.5-72b-instruct &nbsp;|&nbsp;
+    AUDIT ENGINE: READY &nbsp;|&nbsp;
+    DATA INTEGRITY: ██████████ 100% &nbsp;|&nbsp;
+    RISK ALERT LEVEL: GREEN &nbsp;|&nbsp;
+    FINANCIAL FRAUD DETECTION SYSTEM v1.0 &nbsp;&nbsp;&nbsp;
+  </div>
+</div>
+
+<!-- ===== Header ===== -->
+<div class="header">
+  <div class="logo-area">
+    <div class="logo-icon">⚖</div>
+    <div class="logo-text">
+      <div class="logo-title">财务舞弊识别</div>
+      <div class="logo-subtitle">Financial Fraud Detection</div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <button class="nav-btn active" onclick="switchView('reports')">REPORTS</button>
+    <button class="nav-btn" onclick="switchView('preprocess')">PREPROCESS</button>
+    <button class="nav-btn" onclick="switchView('logic')">LOGIC</button>
+    <button class="nav-btn" onclick="switchView('classify')">CLASSIFY</button>
+    <button class="nav-btn" onclick="switchView('stats')">STATS</button>
+  </nav>
+
+  <div class="system-status">
+    <div class="status-dot"></div>
+    <span>ONLINE</span>
+    <span id="currentTime" style="color:var(--text-muted)"></span>
+  </div>
+</div>
+
+<!-- ===== 主内容区 ===== -->
+<div class="main-content">
+
+  <!-- ============================
+       视图1: REPORTS（财报管理）
+       ============================ -->
+  <div id="reports-view" class="view active">
+    <div class="section-title">FINANCIAL REPORTS &nbsp;<span style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted)">财报管理</span></div>
+
+    <!-- 搜索栏 -->
+    <div class="reports-toolbar">
+      <div class="form-group">
+        <label class="form-label">证券简称</label>
+        <input class="form-control" id="search-name" placeholder="如：贵州茅台" style="width:160px">
+      </div>
+      <div class="form-group">
+        <label class="form-label">证券代码</label>
+        <input class="form-control" id="search-code" placeholder="如：600519" style="width:140px">
+      </div>
+      <div class="form-group">
+        <label class="form-label">行业分类</label>
+        <input class="form-control" id="search-industry" placeholder="如：白酒" style="width:140px">
+      </div>
+      <button class="btn btn-success" onclick="searchReports()">查询</button>
+      <button class="btn btn-gold" onclick="openUploadModal()">上传财报</button>
+      <button class="btn" style="background:transparent;border-color:rgba(212,168,67,0.2);color:var(--text-muted)" onclick="loadReports()">
+        刷新列表
+      </button>
+    </div>
+
+    <div class="reports-layout">
+      <!-- 报表列表 -->
+      <div class="card">
+        <div class="reports-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>证券代码</th>
+                <th>证券简称</th>
+                <th>行业</th>
+                <th>年度</th>
+                <th>状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="reportsTableBody">
+              <tr>
+                <td colspan="6">
+                  <div class="empty-state">
+                    <div class="empty-state-icon">📋</div>
+                    <div class="empty-state-text">加载财报数据...</div>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 行业分布图 -->
+      <div class="card">
+        <div class="chart-title">INDUSTRY DISTRIBUTION &nbsp;行业分布</div>
+        <div id="industryPieChart" style="width:100%;height:260px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================
+       视图2: PREPROCESS（数据预处理）
+       ============================ -->
+  <div id="preprocess-view" class="view">
+    <div class="section-title">DATA PREPROCESSING &nbsp;<span style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted)">数据预处理</span></div>
+
+    <div class="preprocess-layout">
+      <!-- 左侧：财报选择 + 信息卡片 -->
+      <div>
+        <div class="card" style="margin-bottom:12px">
+          <div class="form-group" style="margin-bottom:12px">
+            <label class="form-label">选择财报</label>
+            <select class="form-control" id="preprocess-report-select" onchange="onPreprocessReportChange()">
+              <option value="">-- 请选择财报 --</option>
+            </select>
+          </div>
+          <div id="preprocess-info-card" style="display:none">
+            <div class="info-card">
+              <div class="info-card-row">
+                <span class="info-card-label">证券简称</span>
+                <span class="info-card-value" id="pp-name">-</span>
+              </div>
+              <div class="info-card-row">
+                <span class="info-card-label">证券代码</span>
+                <span class="info-card-value" id="pp-code">-</span>
+              </div>
+              <div class="info-card-row">
+                <span class="info-card-label">行业</span>
+                <span class="info-card-value" id="pp-industry">-</span>
+              </div>
+              <div class="info-card-row">
+                <span class="info-card-label">报告年度</span>
+                <span class="info-card-value" id="pp-year">-</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 章节提取 -->
+        <div class="card">
+          <div style="font-family:var(--font-mono);font-size:11px;color:var(--accent-gold);letter-spacing:0.1em;margin-bottom:10px;text-transform:uppercase">章节提取</div>
+          <div class="checkbox-group" style="margin-bottom:12px">
+            <label class="checkbox-item">
+              <input type="checkbox" value="mda" id="chk-mda" checked>
+              MD&A
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" value="audit_opinion" id="chk-audit" checked>
+              审计意见
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" value="important_matters" id="chk-matters">
+              重要事项
+            </label>
+          </div>
+          <button class="btn btn-gold" style="width:100%" id="extract-btn" onclick="extractChapters()">提取章节</button>
+          <div id="extract-progress" style="display:none;margin-top:10px">
+            <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted);margin-bottom:4px" id="extract-progress-text">正在提取...</div>
+            <div class="progress-bar-wrap">
+              <div class="progress-bar-fill" id="extract-progress-bar" style="width:0%"></div>
+            </div>
+          </div>
+          <div id="extract-result" style="display:none;margin-top:10px;font-family:var(--font-mono);font-size:11px;color:var(--success)"></div>
+        </div>
+      </div>
+
+      <!-- 右侧：财务指标上传 -->
+      <div class="card" style="overflow-y:auto;max-height:calc(100vh - 200px)">
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--accent-gold);letter-spacing:0.1em;margin-bottom:14px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center">
+          <span>上传财务指标</span>
+          <button class="btn btn-gold" style="padding:4px 12px;font-size:10px" onclick="submitIndicators()">提交指标</button>
+        </div>
+
+        <!-- 指标分组：盈利能力 -->
+        <div class="indicators-group">
+          <div class="indicators-group-header" onclick="toggleGroup(this)">
+            <span>盈利能力指标</span><span>▼</span>
+          </div>
+          <div class="indicators-group-body">
+            <div class="form-group">
+              <label class="form-label">净利润率(%)</label>
+              <input class="form-control" name="net_profit_margin" placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label class="form-label">ROA(%)</label>
+              <input class="form-control" name="return_on_assets" placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label class="form-label">ROE(%)</label>
+              <input class="form-control" name="return_on_equity" placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label class="form-label">EBITDA(万元)</label>
+              <input class="form-control" name="ebitda" placeholder="0.00">
+            </div>
+          </div>
+        </div>
+
+        <!-- 指标分组：偿债能力 -->
+        <div class="indicators-group">
+          <div class="indicators-group-header" onclick="toggleGroup(this)">
+            <span>偿债能力指标</span><span>▼</span>
+          </div>
+          <div class="indicators-group-body">
+            <div class="form-group">
+              <label class="form-label">流动比率</label>
+              <input class="form-control" name="current_ratio" placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label class="form-label">速动比率</label>
+              <input class="form-control" name="quick_ratio" placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label class="form-label">资产负债率(%)</label>
+              <input class="form-control" name="debt_to_assets" placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label class="form-label">利息保障倍数</label>
+              <input class="form-control" name="interest_coverage" placeholder="0.00">
+            </div>
+          </div>
+        </div>
+
+        <!-- 指标分组：营运能力 -->
+        <div class="indicators-group">
+          <div class="indicators-group-header" onclick="toggleGroup(this)">
+            <span>营运能力指标</span><span>▼</span>
+          </div>
+          <div class="indicators-group-body">
+            <div class="form-group">
+              <label class="form-label">总资产周转率</label>
+              <input class="form-control" name="asset_turnover" placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label class="form-label">存货周转率</label>
+              <input class="form-control" name="inventory_turnover" placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label class="form-label">应收账款周转率</label>
+              <input class="form-control" name="receivables_turnover" placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label class="form-label">营运资金(万元)</label>
+              <input class="form-control" name="working_capital" placeholder="0.00">
+            </div>
+          </div>
+        </div>
+
+        <!-- 指标分组：现金流 -->
+        <div class="indicators-group">
+          <div class="indicators-group-header" onclick="toggleGroup(this)">
+            <span>现金流指标</span><span>▼</span>
+          </div>
+          <div class="indicators-group-body">
+            <div class="form-group">
+              <label class="form-label">经营现金流(万元)</label>
+              <input class="form-control" name="operating_cashflow" placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label class="form-label">自由现金流(万元)</label>
+              <input class="form-control" name="free_cashflow" placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label class="form-label">现金流量比率</label>
+              <input class="form-control" name="cashflow_ratio" placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label class="form-label">净现金流(万元)</label>
+              <input class="form-control" name="net_cashflow" placeholder="0.00">
+            </div>
+          </div>
+        </div>
+
+        <!-- 指标分组：成长能力 -->
+        <div class="indicators-group">
+          <div class="indicators-group-header" onclick="toggleGroup(this)">
+            <span>成长能力指标</span><span>▼</span>
+          </div>
+          <div class="indicators-group-body">
+            <div class="form-group">
+              <label class="form-label">营收增长率(%)</label>
+              <input class="form-control" name="revenue_growth" placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label class="form-label">净利润增长率(%)</label>
+              <input class="form-control" name="profit_growth" placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label class="form-label">总资产增长率(%)</label>
+              <input class="form-control" name="asset_growth" placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label class="form-label">可持续增长率(%)</label>
+              <input class="form-control" name="sustainable_growth" placeholder="0.00">
+            </div>
+          </div>
+        </div>
+
+        <!-- 指标分组：市场价值 -->
+        <div class="indicators-group">
+          <div class="indicators-group-header" onclick="toggleGroup(this)">
+            <span>市场价值指标</span><span>▼</span>
+          </div>
+          <div class="indicators-group-body">
+            <div class="form-group">
+              <label class="form-label">市盈率(PE)</label>
+              <input class="form-control" name="pe_ratio" placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label class="form-label">市净率(PB)</label>
+              <input class="form-control" name="pb_ratio" placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label class="form-label">市销率(PS)</label>
+              <input class="form-control" name="ps_ratio" placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label class="form-label">每股收益(元)</label>
+              <input class="form-control" name="eps" placeholder="0.00">
+            </div>
+          </div>
+        </div>
+
+        <!-- 指标分组：舞弊特征 -->
+        <div class="indicators-group">
+          <div class="indicators-group-header" onclick="toggleGroup(this)">
+            <span>舞弊风险特征</span><span>▼</span>
+          </div>
+          <div class="indicators-group-body">
+            <div class="form-group">
+              <label class="form-label">应计项目比率</label>
+              <input class="form-control" name="accrual_ratio" placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Beneish M-Score</label>
+              <input class="form-control" name="m_score" placeholder="-2.22">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Altman Z-Score</label>
+              <input class="form-control" name="z_score" placeholder="3.00">
+            </div>
+            <div class="form-group">
+              <label class="form-label">异常应收款比率</label>
+              <input class="form-control" name="abnormal_receivables" placeholder="0.00">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================
+       视图3: LOGIC（原理性说明）
+       ============================ -->
+  <div id="logic-view" class="view">
+    <div class="section-title">LOGIC EXPLANATION &nbsp;<span style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted)">原理性说明生成</span></div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="logic-config">
+        <div class="form-group">
+          <label class="form-label">选择财报</label>
+          <select class="form-control" id="logic-report-select">
+            <option value="">-- 请选择财报 --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">选择模型</label>
+          <select class="form-control" id="logic-model-select">
+            <option value="qwen2.5-72b-instruct:free">Qwen2.5-72B (Free)</option>
+            <option value="qwen2.5-7b-instruct:free">Qwen2.5-7B (Free)</option>
+            <option value="deepseek-r1:free">DeepSeek-R1 (Free)</option>
+            <option value="meta-llama/llama-3.3-70b-instruct:free">Llama-3.3-70B (Free)</option>
+            <option value="gpt-4o-mini">GPT-4o-Mini</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label" style="display:block;margin-bottom:4px">章节类型</label>
+          <div class="checkbox-group">
+            <label class="checkbox-item">
+              <input type="checkbox" name="logic-chapters" value="mda" checked>
+              MD&A
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" name="logic-chapters" value="audit_opinion" checked>
+              审计意见
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" name="logic-chapters" value="important_matters">
+              重要事项
+            </label>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <button class="btn btn-gold" style="padding:10px 28px;font-size:12px" id="generate-logic-btn" onclick="generateLogic()">
+          生成原理性说明
+        </button>
+        <span id="logic-status" style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted)"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);letter-spacing:0.1em;text-transform:uppercase">生成结果</div>
+        <div class="logic-meta">
+          <span id="logic-llm-badge"></span>
+          <button class="btn btn-gold" style="padding:4px 12px;font-size:10px;display:none" id="logic-export-btn" onclick="exportLogic()">导出 TXT</button>
+        </div>
+      </div>
+      <div class="logic-result-area" id="logic-result-area">
+        <span style="color:var(--text-muted);font-family:var(--font-mono);font-size:12px">等待生成...请先选择财报并点击「生成原理性说明」</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================
+       视图4: CLASSIFY（舞弊判别）
+       ============================ -->
+  <div id="classify-view" class="view">
+    <div class="section-title">FRAUD CLASSIFICATION &nbsp;<span style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted)">双路径舞弊判别</span></div>
+
+    <div class="classify-select-bar">
+      <div class="form-group" style="min-width:280px">
+        <label class="form-label">选择财报</label>
+        <select class="form-control" id="classify-report-select" onchange="onClassifyReportChange()">
+          <option value="">-- 请选择待判别财报 --</option>
+        </select>
+      </div>
+      <div id="classify-selected-info" style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted)"></div>
+    </div>
+
+    <div class="classify-paths">
+      <!-- LLM-CoT路径 -->
+      <div class="classify-path-card blue-path">
+        <div class="classify-path-title blue">LLM-CoT 启发式判别</div>
+        <div class="classify-path-subtitle">CHAIN-OF-THOUGHT REASONING</div>
+        <button class="btn btn-blue" id="llm-classify-btn" onclick="runLLMClassify()">
+          开始判别
+        </button>
+
+        <div class="classify-result-body" id="llm-result-body">
+          <div class="risk-label-large" id="llm-risk-label">-</div>
+          <!-- SVG置信度环 -->
+          <div class="confidence-ring">
+            <svg width="100" height="100" viewBox="0 0 100 100">
+              <circle class="ring-track" cx="50" cy="50" r="40" stroke-width="8"/>
+              <circle class="ring-fill" id="llm-ring-fill" cx="50" cy="50" r="40" stroke-width="8"
+                stroke="#3b82f6" stroke-dasharray="251.3" stroke-dashoffset="251.3"/>
+            </svg>
+            <div class="ring-label">
+              <div style="font-family:var(--font-mono);font-size:16px;font-weight:700;color:var(--info-blue)" id="llm-conf-pct">0%</div>
+              <div style="font-family:var(--font-mono);font-size:9px;color:var(--text-muted)">置信度</div>
+            </div>
+          </div>
+          <div style="width:100%">
+            <span class="badge badge-blue" id="llm-method-badge">LLM-CoT</span>
+          </div>
+          <div class="reason-text" id="llm-reason-text"></div>
+        </div>
+      </div>
+
+      <!-- DAMF-Hybrid路径 -->
+      <div class="classify-path-card purple-path">
+        <div class="classify-path-title purple">DAMF 深度学习判别</div>
+        <div class="classify-path-subtitle">HYBRID NEURAL NETWORK MODEL</div>
+        <button class="btn btn-purple" id="damf-classify-btn" onclick="runDAMFClassify()">
+          开始判别
+        </button>
+
+        <div class="classify-result-body" id="damf-result-body">
+          <div class="risk-label-large" id="damf-risk-label">-</div>
+          <div class="confidence-ring">
+            <svg width="100" height="100" viewBox="0 0 100 100">
+              <circle class="ring-track" cx="50" cy="50" r="40" stroke-width="8"/>
+              <circle class="ring-fill" id="damf-ring-fill" cx="50" cy="50" r="40" stroke-width="8"
+                stroke="#8b5cf6" stroke-dasharray="251.3" stroke-dashoffset="251.3"/>
+            </svg>
+            <div class="ring-label">
+              <div style="font-family:var(--font-mono);font-size:16px;font-weight:700;color:var(--info-purple)" id="damf-conf-pct">0%</div>
+              <div style="font-family:var(--font-mono);font-size:9px;color:var(--text-muted)">置信度</div>
+            </div>
+          </div>
+          <div style="width:100%">
+            <span class="badge badge-purple" id="damf-method-badge">DAMF-Hybrid</span>
+          </div>
+          <div class="reason-text" id="damf-reason-text"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 双路径对比摘要 -->
+    <div class="classify-summary-card" id="classify-summary-card">
+      <div style="font-family:var(--font-display);font-size:16px;color:var(--accent-gold);margin-bottom:12px;font-weight:600">双路径对比摘要</div>
+      <div id="classify-summary-content" style="font-family:var(--font-cn);font-size:13px;color:var(--text-secondary);line-height:1.8"></div>
+    </div>
+  </div>
+
+  <!-- ============================
+       视图5: STATS（统计分析）
+       ============================ -->
+  <div id="stats-view" class="view">
+    <div class="section-title">STATISTICS & ANALYTICS &nbsp;<span style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted)">统计分析</span></div>
+
+    <!-- KPI卡片 -->
+    <div class="kpi-grid">
+      <div class="kpi-card" style="--kpi-color:var(--accent-gold)">
+        <div class="kpi-label">Total Reports &nbsp;总财报数</div>
+        <div class="kpi-value" id="kpi-total">-</div>
+        <div class="kpi-sub">份财报已录入</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color:var(--danger)">
+        <div class="kpi-label">High Risk &nbsp;高风险</div>
+        <div class="kpi-value" id="kpi-high" style="color:var(--danger)">-</div>
+        <div class="kpi-sub">份疑似舞弊</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color:var(--success)">
+        <div class="kpi-label">Normal &nbsp;正常</div>
+        <div class="kpi-value" id="kpi-normal" style="color:var(--success)">-</div>
+        <div class="kpi-sub">份正常财报</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color:var(--warning)">
+        <div class="kpi-label">Risk Rate &nbsp;高风险率</div>
+        <div class="kpi-value" id="kpi-rate" style="color:var(--warning)">-</div>
+        <div class="kpi-sub">舞弊风险占比</div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <!-- 行业分布饼图 -->
+      <div class="chart-card">
+        <div class="chart-title">INDUSTRY DISTRIBUTION &nbsp;行业分布</div>
+        <div class="chart-container" id="stats-pie-chart"></div>
+      </div>
+
+      <!-- LLM vs DAMF 对比柱状图 -->
+      <div class="chart-card">
+        <div class="chart-title">LLM-CoT vs DAMF &nbsp;判别结果对比</div>
+        <div class="chart-container" id="stats-bar-chart"></div>
+      </div>
+
+      <!-- 7天风险趋势折线图 -->
+      <div class="chart-card chart-card-full">
+        <div class="chart-title">7-DAY RISK TREND &nbsp;七日风险趋势</div>
+        <div class="chart-container" id="stats-line-chart" style="height:220px"></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end main-content -->
+
+<!-- ===== 上传财报模态框 ===== -->
+<div class="modal-overlay" id="uploadModal">
+  <div class="modal">
+    <div class="modal-title">上传财务报告</div>
+    <button class="modal-close" onclick="closeUploadModal()">×</button>
+    <div class="modal-grid">
+      <div class="form-group">
+        <label class="form-label">证券代码 *</label>
+        <input class="form-control" id="upload-code" placeholder="如：600519">
+      </div>
+      <div class="form-group">
+        <label class="form-label">证券简称 *</label>
+        <input class="form-control" id="upload-name" placeholder="如：贵州茅台">
+      </div>
+      <div class="form-group">
+        <label class="form-label">行业分类 *</label>
+        <input class="form-control" id="upload-industry" placeholder="如：白酒制造">
+      </div>
+      <div class="form-group">
+        <label class="form-label">报告年度 *</label>
+        <input class="form-control" id="upload-year" placeholder="如：2023" type="number" min="2000" max="2030">
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:12px">
+      <label class="form-label">财报文件（PDF/TXT，可选）</label>
+      <input class="form-control" id="upload-file" type="file" accept=".pdf,.txt,.doc,.docx" style="padding:5px 10px">
+    </div>
+    <div class="modal-footer">
+      <button class="btn" style="background:transparent;border-color:rgba(212,168,67,0.2);color:var(--text-muted)" onclick="closeUploadModal()">取消</button>
+      <button class="btn btn-gold" onclick="submitUpload()">确认上传</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Toast容器 ===== -->
+<div id="toast-container"></div>
+
+<script>
+// ============================================================
+// API 统一封装
+// ============================================================
+const API_BASE = 'http://localhost:5003/api/v1/fraud';
+
+async function api(path, options = {}) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 30000);
+    try {
+        const resp = await fetch(API_BASE + path, {
+            headers: { 'Content-Type': 'application/json' },
+            signal: ctrl.signal,
+            ...options,
+        });
+        const json = await resp.json();
+        if (json.code !== 0) throw new Error(json.message || 'API错误');
+        return json.data;
+    } catch (e) {
+        if (e.name === 'AbortError') throw new Error('请求超时（30s）');
+        throw e;
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+// ============================================================
+// Toast 通知
+// ============================================================
+function toast(msg, type = 'info') {
+    const container = document.getElementById('toast-container');
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    const icon = type === 'success' ? '✓' : type === 'error' ? '✗' : 'ℹ';
+    el.innerHTML = `<span>${icon}</span><span>${msg}</span>`;
+    container.appendChild(el);
+    setTimeout(() => {
+        el.style.animation = 'toast-in 0.3s ease reverse';
+        setTimeout(() => el.remove(), 300);
+    }, 4000);
+}
+
+// ============================================================
+// 打字机效果
+// ============================================================
+function typewriter(element, text, speed = 15) {
+    element.textContent = '';
+    element.classList.add('cursor-blink');
+    let i = 0;
+    const timer = setInterval(() => {
+        if (i < text.length) {
+            element.textContent += text[i++];
+            element.scrollTop = element.scrollHeight;
+        } else {
+            clearInterval(timer);
+            element.classList.remove('cursor-blink');
+        }
+    }, speed);
+    return timer;
+}
+
+// ============================================================
+// 实时时钟
+// ============================================================
+function updateClock() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const ss = String(now.getSeconds()).padStart(2, '0');
+    document.getElementById('currentTime').textContent = `${hh}:${mm}:${ss}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ============================================================
+// 全局状态
+// ============================================================
+let allReports = [];         // 所有财报列表缓存
+let logicContent = '';       // 当前生成的原理内容
+let llmResult = null;        // LLM判别结果
+let damfResult = null;       // DAMF判别结果
+let currentView = 'reports'; // 当前视图
+
+// ============================================================
+// 视图切换
+// ============================================================
+function switchView(name) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(`${name}-view`).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => {
+        if (b.textContent.trim().toLowerCase().startsWith(name.toLowerCase().substring(0, 3))) {
+            b.classList.add('active');
+        }
+    });
+    currentView = name;
+
+    // 切换视图时自动加载
+    if (name === 'reports') {
+        loadReports();
+        loadIndustryPieChart();
+    } else if (name === 'preprocess') {
+        fillReportSelects(['preprocess-report-select']);
+    } else if (name === 'logic') {
+        fillReportSelects(['logic-report-select']);
+    } else if (name === 'classify') {
+        fillReportSelects(['classify-report-select']);
+    } else if (name === 'stats') {
+        loadStatsView();
+    }
+}
+
+// 修复nav-btn active判断
+document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+    });
+});
+
+// ============================================================
+// 加载报表列表
+// ============================================================
+async function loadReports(filters = {}) {
+    const tbody = document.getElementById('reportsTableBody');
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px"><span class="loading-spinner"></span><span style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted)">加载中...</span></td></tr>`;
+
+    try {
+        const params = new URLSearchParams();
+        if (filters.name) params.append('security_name', filters.name);
+        if (filters.code) params.append('security_code', filters.code);
+        if (filters.industry) params.append('industry_type', filters.industry);
+        const data = await api('/reports?' + params.toString());
+        allReports = Array.isArray(data) ? data : (data.reports || data.list || []);
+        renderReportsTable(allReports);
+    } catch (e) {
+        toast('加载财报失败: ' + e.message, 'error');
+        tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="empty-state-icon">⚠</div><div class="empty-state-text">加载失败 — ${e.message}</div></div></td></tr>`;
+    }
+}
+
+function renderReportsTable(reports) {
+    const tbody = document.getElementById('reportsTableBody');
+    if (!reports || reports.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="empty-state-icon">📭</div><div class="empty-state-text">暂无财报数据</div></div></td></tr>`;
+        return;
+    }
+    tbody.innerHTML = reports.map(r => `
+        <tr>
+            <td><span style="color:var(--accent-gold);font-weight:700">${esc(r.security_code || r.code || '-')}</span></td>
+            <td>${esc(r.security_name || r.name || '-')}</td>
+            <td><span class="badge badge-gold">${esc(r.industry_type || r.industry || '-')}</span></td>
+            <td><span style="font-family:var(--font-mono)">${esc(String(r.report_year || r.year || '-'))}</span></td>
+            <td>${renderStatusBadge(r)}</td>
+            <td>
+                <div class="btn-group">
+                    <button class="btn btn-gold" style="padding:3px 8px;font-size:10px" onclick="viewReport(${r.id})">详情</button>
+                    <button class="btn btn-danger" style="padding:3px 8px;font-size:10px" onclick="deleteReport(${r.id})">删除</button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function renderStatusBadge(r) {
+    if (r.fraud_label === 'High Risk' || r.risk_level === 'high') {
+        return `<span class="badge badge-danger">HIGH RISK</span>`;
+    } else if (r.fraud_label === 'Normal' || r.risk_level === 'normal') {
+        return `<span class="badge badge-success">NORMAL</span>`;
+    } else {
+        return `<span class="badge badge-gold">PENDING</span>`;
+    }
+}
+
+function searchReports() {
+    const name = document.getElementById('search-name').value.trim();
+    const code = document.getElementById('search-code').value.trim();
+    const industry = document.getElementById('search-industry').value.trim();
+    loadReports({ name, code, industry });
+}
+
+async function viewReport(id) {
+    toast(`查看财报 #${id}`, 'info');
+}
+
+async function deleteReport(id) {
+    if (!confirm('确认删除该财报？此操作不可撤销。')) return;
+    try {
+        await api(`/reports/${id}`, { method: 'DELETE' });
+        toast('删除成功', 'success');
+        loadReports();
+    } catch (e) {
+        toast('删除失败: ' + e.message, 'error');
+    }
+}
+
+// ============================================================
+// 上传财报
+// ============================================================
+function openUploadModal() {
+    document.getElementById('uploadModal').classList.add('open');
+}
+
+function closeUploadModal() {
+    document.getElementById('uploadModal').classList.remove('open');
+}
+
+async function submitUpload() {
+    const code = document.getElementById('upload-code').value.trim();
+    const name = document.getElementById('upload-name').value.trim();
+    const industry = document.getElementById('upload-industry').value.trim();
+    const year = document.getElementById('upload-year').value.trim();
+
+    if (!code || !name || !industry || !year) {
+        toast('请填写所有必填字段', 'error');
+        return;
+    }
+
+    try {
+        const payload = {
+            security_code: code,
+            security_name: name,
+            industry_type: industry,
+            report_year: parseInt(year),
+        };
+        await api('/reports', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+        });
+        toast('财报上传成功', 'success');
+        closeUploadModal();
+        loadReports();
+        // 清空表单
+        ['upload-code','upload-name','upload-industry','upload-year'].forEach(id => {
+            document.getElementById(id).value = '';
+        });
+    } catch (e) {
+        toast('上传失败: ' + e.message, 'error');
+    }
+}
+
+// ============================================================
+// 行业分布饼图
+// ============================================================
+async function loadIndustryPieChart() {
+    try {
+        const data = await api('/stats/industry-distribution');
+        const container = document.getElementById('industryPieChart');
+        if (!container) return;
+        renderIndustryPie(container, data);
+    } catch (e) {
+        // 静默失败，使用Mock数据演示
+        const mockData = [
+            {industry: '白酒制造', count: 12},
+            {industry: '半导体', count: 8},
+            {industry: '新能源', count: 10},
+            {industry: '医药生物', count: 7},
+            {industry: '银行金融', count: 5},
+            {industry: '消费电子', count: 6},
+        ];
+        const container = document.getElementById('industryPieChart');
+        if (container) renderIndustryPie(container, mockData);
+    }
+}
+
+function renderIndustryPie(container, data) {
+    try {
+        const chart = echarts.init(container, null, { renderer: 'canvas' });
+        const pieData = data.map(d => ({
+            name: d.industry || d.industry_type,
+            value: d.count || d.total || 0,
+        }));
+        chart.setOption({
+            backgroundColor: 'transparent',
+            tooltip: {
+                trigger: 'item',
+                backgroundColor: '#141b2d',
+                borderColor: 'rgba(212,168,67,0.3)',
+                textStyle: { color: '#e8dcc8', fontFamily: 'JetBrains Mono', fontSize: 12 },
+                formatter: '{b}: {c} ({d}%)',
+            },
+            legend: {
+                orient: 'vertical',
+                right: 0,
+                top: 'middle',
+                textStyle: { color: '#9a8f7a', fontFamily: 'JetBrains Mono', fontSize: 10 },
+                itemWidth: 10,
+                itemHeight: 10,
+            },
+            series: [{
+                type: 'pie',
+                radius: ['45%', '72%'],
+                center: ['38%', '50%'],
+                data: pieData,
+                label: { show: false },
+                emphasis: {
+                    itemStyle: { shadowBlur: 10, shadowColor: 'rgba(212,168,67,0.3)' }
+                },
+                color: ['#d4a843','#10b981','#3b82f6','#8b5cf6','#ef4444','#f59e0b','#06b6d4'],
+            }],
+        });
+        window.addEventListener('resize', () => chart.resize());
+    } catch (e) {
+        console.warn('ECharts pie error:', e);
+    }
+}
+
+// ============================================================
+// 填充财报下拉选择框
+// ============================================================
+async function fillReportSelects(ids) {
+    if (allReports.length === 0) {
+        try {
+            const data = await api('/reports');
+            allReports = Array.isArray(data) ? data : (data.reports || data.list || []);
+        } catch (e) {
+            // 静默，下拉为空即可
+        }
+    }
+
+    ids.forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        const current = sel.value;
+        sel.innerHTML = '<option value="">-- 请选择财报 --</option>';
+        allReports.forEach(r => {
+            const opt = document.createElement('option');
+            opt.value = r.id;
+            opt.textContent = `[${r.security_code || r.code}] ${r.security_name || r.name} (${r.report_year || r.year}年)`;
+            sel.appendChild(opt);
+        });
+        if (current) sel.value = current;
+    });
+}
+
+// ============================================================
+// 视图2: PREPROCESS
+// ============================================================
+function onPreprocessReportChange() {
+    const sel = document.getElementById('preprocess-report-select');
+    const id = parseInt(sel.value);
+    const report = allReports.find(r => r.id === id);
+    if (report) {
+        document.getElementById('preprocess-info-card').style.display = 'block';
+        document.getElementById('pp-name').textContent = report.security_name || report.name || '-';
+        document.getElementById('pp-code').textContent = report.security_code || report.code || '-';
+        document.getElementById('pp-industry').textContent = report.industry_type || report.industry || '-';
+        document.getElementById('pp-year').textContent = (report.report_year || report.year || '-') + '年';
+    } else {
+        document.getElementById('preprocess-info-card').style.display = 'none';
+    }
+}
+
+function toggleGroup(header) {
+    const body = header.nextElementSibling;
+    const arrow = header.querySelector('span:last-child');
+    body.classList.toggle('collapsed');
+    arrow.textContent = body.classList.contains('collapsed') ? '▶' : '▼';
+}
+
+async function submitIndicators() {
+    const reportId = document.getElementById('preprocess-report-select').value;
+    if (!reportId) { toast('请先选择财报', 'error'); return; }
+
+    // 收集所有指标
+    const indicators = {};
+    document.querySelectorAll('#preprocess-view .indicators-group-body input').forEach(input => {
+        if (input.name && input.value.trim()) {
+            indicators[input.name] = parseFloat(input.value) || 0;
+        }
+    });
+
+    if (Object.keys(indicators).length === 0) {
+        toast('请至少填写一个财务指标', 'error');
+        return;
+    }
+
+    try {
+        await api(`/reports/${reportId}/upload-indicators`, {
+            method: 'POST',
+            body: JSON.stringify({ indicators }),
+        });
+        toast('财务指标上传成功', 'success');
+    } catch (e) {
+        toast('上传失败: ' + e.message, 'error');
+    }
+}
+
+async function extractChapters() {
+    const reportId = document.getElementById('preprocess-report-select').value;
+    if (!reportId) { toast('请先选择财报', 'error'); return; }
+
+    const chapters = [];
+    if (document.getElementById('chk-mda').checked) chapters.push('mda');
+    if (document.getElementById('chk-audit').checked) chapters.push('audit_opinion');
+    if (document.getElementById('chk-matters').checked) chapters.push('important_matters');
+
+    if (chapters.length === 0) { toast('请至少选择一个章节类型', 'error'); return; }
+
+    // 显示进度条
+    const progressDiv = document.getElementById('extract-progress');
+    const progressBar = document.getElementById('extract-progress-bar');
+    const progressText = document.getElementById('extract-progress-text');
+    const resultDiv = document.getElementById('extract-result');
+    progressDiv.style.display = 'block';
+    resultDiv.style.display = 'none';
+    document.getElementById('extract-btn').disabled = true;
+
+    // 模拟进度动画
+    let pct = 0;
+    const progressTimer = setInterval(() => {
+        pct = Math.min(pct + Math.random() * 12, 88);
+        progressBar.style.width = pct + '%';
+        progressText.textContent = `正在提取章节... ${Math.round(pct)}%`;
+    }, 300);
+
+    try {
+        const data = await api(`/reports/${reportId}/extract-chapters`, {
+            method: 'POST',
+            body: JSON.stringify({ chapter_types: chapters }),
+        });
+        clearInterval(progressTimer);
+        progressBar.style.width = '100%';
+        progressText.textContent = '提取完成 100%';
+        setTimeout(() => {
+            progressDiv.style.display = 'none';
+            resultDiv.style.display = 'block';
+            resultDiv.textContent = `✓ 成功提取 ${chapters.length} 个章节`;
+        }, 500);
+        toast('章节提取成功', 'success');
+    } catch (e) {
+        clearInterval(progressTimer);
+        progressDiv.style.display = 'none';
+        toast('章节提取失败: ' + e.message, 'error');
+    } finally {
+        document.getElementById('extract-btn').disabled = false;
+    }
+}
+
+// ============================================================
+// 视图3: LOGIC
+// ============================================================
+async function generateLogic() {
+    const reportId = document.getElementById('logic-report-select').value;
+    const model = document.getElementById('logic-model-select').value;
+    if (!reportId) { toast('请先选择财报', 'error'); return; }
+
+    const chapters = [];
+    document.querySelectorAll('input[name="logic-chapters"]').forEach(cb => {
+        if (cb.checked) chapters.push(cb.value);
+    });
+    if (chapters.length === 0) { toast('请至少选择一个章节类型', 'error'); return; }
+
+    const btn = document.getElementById('generate-logic-btn');
+    const statusEl = document.getElementById('logic-status');
+    const resultArea = document.getElementById('logic-result-area');
+    const exportBtn = document.getElementById('logic-export-btn');
+    const llmBadge = document.getElementById('logic-llm-badge');
+
+    btn.disabled = true;
+    statusEl.innerHTML = '<span class="loading-spinner"></span>正在生成，请稍候...';
+    resultArea.textContent = '';
+    exportBtn.style.display = 'none';
+    llmBadge.innerHTML = '';
+
+    try {
+        const data = await api(`/reports/${reportId}/generate-logic`, {
+            method: 'POST',
+            body: JSON.stringify({ model, chapter_types: chapters }),
+        });
+
+        const content = data.logic_content || data.content || data.result || '（无内容返回）';
+        const llmUsed = data.llm_used || data.model || model;
+        const isMock = data.is_mock || false;
+
+        logicContent = content;
+
+        // 打字机效果渲染
+        statusEl.textContent = '生成完成';
+        typewriter(resultArea, content, 12);
+
+        // LLM标签
+        llmBadge.innerHTML = isMock
+            ? `<span class="badge badge-gold">Mock Fallback</span>`
+            : `<span class="badge badge-success">Real LLM: ${esc(llmUsed)}</span>`;
+        exportBtn.style.display = 'inline-block';
+        toast('原理性说明生成成功', 'success');
+    } catch (e) {
+        statusEl.textContent = '';
+        resultArea.textContent = '生成失败: ' + e.message;
+        toast('生成失败: ' + e.message, 'error');
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+function exportLogic() {
+    if (!logicContent) return;
+    const blob = new Blob([logicContent], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `logic_explanation_${Date.now()}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('已导出 TXT 文件', 'success');
+}
+
+// ============================================================
+// 视图4: CLASSIFY
+// ============================================================
+function onClassifyReportChange() {
+    const sel = document.getElementById('classify-report-select');
+    const id = parseInt(sel.value);
+    const report = allReports.find(r => r.id === id);
+    const info = document.getElementById('classify-selected-info');
+    if (report) {
+        info.textContent = `${report.security_name || report.name} · ${report.security_code || report.code} · ${report.report_year || report.year}年`;
+    } else {
+        info.textContent = '';
+    }
+    // 重置结果
+    ['llm','damf'].forEach(prefix => {
+        document.getElementById(`${prefix}-result-body`).classList.remove('visible');
+    });
+    document.getElementById('classify-summary-card').classList.remove('visible');
+    llmResult = null;
+    damfResult = null;
+}
+
+async function runLLMClassify() {
+    const reportId = document.getElementById('classify-report-select').value;
+    if (!reportId) { toast('请先选择财报', 'error'); return; }
+
+    const btn = document.getElementById('llm-classify-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loading-spinner"></span>判别中...';
+
+    try {
+        const data = await api(`/reports/${reportId}/classify/llm`, { method: 'POST' });
+        llmResult = data;
+        renderClassifyResult('llm', data);
+        toast('LLM-CoT 判别完成', 'success');
+        checkBothDone();
+    } catch (e) {
+        toast('LLM判别失败: ' + e.message, 'error');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = '重新判别';
+    }
+}
+
+async function runDAMFClassify() {
+    const reportId = document.getElementById('classify-report-select').value;
+    if (!reportId) { toast('请先选择财报', 'error'); return; }
+
+    const btn = document.getElementById('damf-classify-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loading-spinner"></span>判别中...';
+
+    try {
+        const data = await api(`/reports/${reportId}/classify/damf`, { method: 'POST' });
+        damfResult = data;
+        renderClassifyResult('damf', data);
+        toast('DAMF 判别完成', 'success');
+        checkBothDone();
+    } catch (e) {
+        toast('DAMF判别失败: ' + e.message, 'error');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = '重新判别';
+    }
+}
+
+function renderClassifyResult(prefix, data) {
+    const isHighRisk = (data.fraud_label || data.label || data.result || '').toLowerCase().includes('high');
+    const confidence = parseFloat(data.confidence || data.score || 0);
+    const reason = data.reason || data.explanation || data.details || '（暂无理由说明）';
+    const method = data.method_type || data.method || (prefix === 'llm' ? 'LLM-CoT' : 'DAMF-Hybrid');
+
+    // 风险标签
+    const riskLabel = document.getElementById(`${prefix}-risk-label`);
+    riskLabel.textContent = isHighRisk ? 'HIGH RISK' : 'NORMAL';
+    riskLabel.className = 'risk-label-large ' + (isHighRisk ? 'risk-high' : 'risk-normal');
+
+    // 置信度环
+    const ring = document.getElementById(`${prefix}-ring-fill`);
+    const pctEl = document.getElementById(`${prefix}-conf-pct`);
+    const circumference = 251.3;
+    const pct = Math.min(Math.max(confidence, 0), 1);
+    const offset = circumference * (1 - pct);
+    ring.style.stroke = isHighRisk ? '#ef4444' : '#10b981';
+    setTimeout(() => { ring.style.strokeDashoffset = offset; }, 50);
+    pctEl.textContent = Math.round(pct * 100) + '%';
+    pctEl.style.color = isHighRisk ? 'var(--danger)' : 'var(--success)';
+
+    // 方法徽章
+    const badgeEl = document.getElementById(`${prefix}-method-badge`);
+    badgeEl.textContent = method;
+
+    // 理由文本
+    document.getElementById(`${prefix}-reason-text`).textContent = reason;
+
+    // 显示结果区域
+    document.getElementById(`${prefix}-result-body`).classList.add('visible');
+}
+
+function checkBothDone() {
+    if (!llmResult || !damfResult) return;
+
+    const llmHigh = (llmResult.fraud_label || '').toLowerCase().includes('high');
+    const damfHigh = (damfResult.fraud_label || '').toLowerCase().includes('high');
+    const consistent = llmHigh === damfHigh;
+
+    const summaryCard = document.getElementById('classify-summary-card');
+    const summaryContent = document.getElementById('classify-summary-content');
+
+    let html = `
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:12px">
+            <div>
+                <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted)">LLM-CoT 判别</span><br>
+                <span style="font-family:var(--font-mono);font-size:14px;font-weight:700;color:${llmHigh ? 'var(--danger)' : 'var(--success)'}">${llmHigh ? 'HIGH RISK' : 'NORMAL'}</span>
+                <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted)"> · ${Math.round((llmResult.confidence||0)*100)}% 置信</span>
+            </div>
+            <div>
+                <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted)">DAMF 判别</span><br>
+                <span style="font-family:var(--font-mono);font-size:14px;font-weight:700;color:${damfHigh ? 'var(--danger)' : 'var(--success)'}">${damfHigh ? 'HIGH RISK' : 'NORMAL'}</span>
+                <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted)"> · ${Math.round((damfResult.confidence||0)*100)}% 置信</span>
+            </div>
+        </div>
+        <div style="background:var(--bg-secondary);border-radius:4px;padding:12px;border:1px solid rgba(212,168,67,0.1)">
+    `;
+
+    if (consistent) {
+        const verdict = llmHigh ? '两种方法均判定为高风险，一致性强，建议立即启动深度审计程序。' : '两种方法均判定为正常，无明显舞弊特征，可维持常规审计监控。';
+        html += `<span class="badge badge-success" style="margin-right:8px">一致</span>${verdict}`;
+    } else {
+        html += `<span class="badge badge-gold" style="margin-right:8px">分歧</span>两种判别方法结论不一致，建议引入人工专家复核，结合原始财报数据综合研判。`;
+    }
+
+    html += '</div>';
+    summaryContent.innerHTML = html;
+    summaryCard.classList.add('visible');
+}
+
+// ============================================================
+// 视图5: STATS
+// ============================================================
+async function loadStatsView() {
+    await Promise.all([
+        loadStatsKPI(),
+        loadStatsPie(),
+        loadStatsBar(),
+        loadStatsLine(),
+    ]);
+}
+
+async function loadStatsKPI() {
+    try {
+        const data = await api('/stats/risk-overview');
+        document.getElementById('kpi-total').textContent = data.total_reports || data.total || '-';
+        document.getElementById('kpi-high').textContent = data.high_risk_count || data.high_risk || '-';
+        document.getElementById('kpi-normal').textContent = data.normal_count || data.normal || '-';
+        const rate = data.high_risk_rate || data.risk_rate;
+        document.getElementById('kpi-rate').textContent = rate ? (rate * 100).toFixed(1) + '%' : '-';
+    } catch (e) {
+        // Mock数据
+        document.getElementById('kpi-total').textContent = '48';
+        document.getElementById('kpi-high').textContent = '11';
+        document.getElementById('kpi-normal').textContent = '37';
+        document.getElementById('kpi-rate').textContent = '22.9%';
+    }
+}
+
+async function loadStatsPie() {
+    try {
+        const data = await api('/stats/industry-distribution');
+        const container = document.getElementById('stats-pie-chart');
+        if (container) renderStatsPie(container, data);
+    } catch (e) {
+        const mockData = [
+            {industry:'白酒制造',count:12},{industry:'半导体',count:8},
+            {industry:'新能源',count:10},{industry:'医药生物',count:7},
+            {industry:'银行金融',count:5},{industry:'消费电子',count:6},
+        ];
+        const container = document.getElementById('stats-pie-chart');
+        if (container) renderStatsPie(container, mockData);
+    }
+}
+
+function renderStatsPie(container, data) {
+    try {
+        const chart = echarts.init(container, null, { renderer: 'canvas' });
+        const pieData = data.map(d => ({ name: d.industry || d.industry_type, value: d.count || d.total || 0 }));
+        chart.setOption({
+            backgroundColor: 'transparent',
+            tooltip: {
+                trigger: 'item',
+                backgroundColor: '#141b2d',
+                borderColor: 'rgba(212,168,67,0.3)',
+                textStyle: { color: '#e8dcc8', fontFamily: 'JetBrains Mono', fontSize: 12 },
+                formatter: '{b}: {c} ({d}%)',
+            },
+            legend: {
+                bottom: 0, orient: 'horizontal',
+                textStyle: { color: '#9a8f7a', fontFamily: 'JetBrains Mono', fontSize: 10 },
+                itemWidth: 8, itemHeight: 8,
+            },
+            series: [{
+                type: 'pie', radius: ['40%', '65%'], center: ['50%', '44%'],
+                data: pieData, label: { show: false },
+                emphasis: { itemStyle: { shadowBlur: 8, shadowColor: 'rgba(212,168,67,0.3)' } },
+                color: ['#d4a843','#10b981','#3b82f6','#8b5cf6','#ef4444','#f59e0b','#06b6d4'],
+            }],
+        });
+        window.addEventListener('resize', () => chart.resize());
+    } catch(e) { console.warn('Stats pie error:', e); }
+}
+
+async function loadStatsBar() {
+    try {
+        const data = await api('/results');
+        const container = document.getElementById('stats-bar-chart');
+        if (container) renderStatsBar(container, data);
+    } catch (e) {
+        // Mock
+        const mockData = {
+            llm: { normal: 30, high_risk: 8 },
+            damf: { normal: 32, high_risk: 6 },
+        };
+        const container = document.getElementById('stats-bar-chart');
+        if (container) renderStatsBarMock(container, mockData);
+    }
+}
+
+function renderStatsBarMock(container, data) {
+    try {
+        const chart = echarts.init(container, null, { renderer: 'canvas' });
+        chart.setOption({
+            backgroundColor: 'transparent',
+            tooltip: {
+                trigger: 'axis', axisPointer: { type: 'shadow' },
+                backgroundColor: '#141b2d',
+                borderColor: 'rgba(212,168,67,0.3)',
+                textStyle: { color: '#e8dcc8', fontFamily: 'JetBrains Mono', fontSize: 11 },
+            },
+            legend: {
+                top: 0, textStyle: { color: '#9a8f7a', fontFamily: 'JetBrains Mono', fontSize: 10 },
+            },
+            xAxis: {
+                type: 'category',
+                data: ['LLM-CoT', 'DAMF'],
+                axisLabel: { color: '#9a8f7a', fontFamily: 'JetBrains Mono', fontSize: 11 },
+                axisLine: { lineStyle: { color: 'rgba(212,168,67,0.2)' } },
+            },
+            yAxis: {
+                type: 'value',
+                axisLabel: { color: '#9a8f7a', fontFamily: 'JetBrains Mono', fontSize: 10 },
+                splitLine: { lineStyle: { color: 'rgba(212,168,67,0.06)' } },
+            },
+            series: [
+                {
+                    name: 'Normal', type: 'bar', stack: 'total',
+                    data: [data.llm.normal, data.damf.normal],
+                    color: '#10b981', barMaxWidth: 48,
+                    itemStyle: { borderRadius: [0,0,2,2] },
+                },
+                {
+                    name: 'High Risk', type: 'bar', stack: 'total',
+                    data: [data.llm.high_risk, data.damf.high_risk],
+                    color: '#ef4444', barMaxWidth: 48,
+                    itemStyle: { borderRadius: [2,2,0,0] },
+                },
+            ],
+        });
+        window.addEventListener('resize', () => chart.resize());
+    } catch(e) { console.warn('Stats bar error:', e); }
+}
+
+function renderStatsBar(container, data) {
+    // 聚合 results 数据
+    const llm = { normal: 0, high_risk: 0 };
+    const damf = { normal: 0, high_risk: 0 };
+    const results = Array.isArray(data) ? data : (data.results || data.list || []);
+    results.forEach(r => {
+        if (r.method_type === 'llm' || r.method === 'llm') {
+            if ((r.fraud_label || '').toLowerCase().includes('high')) llm.high_risk++;
+            else llm.normal++;
+        } else if (r.method_type === 'damf' || r.method === 'damf') {
+            if ((r.fraud_label || '').toLowerCase().includes('high')) damf.high_risk++;
+            else damf.normal++;
+        }
+    });
+    renderStatsBarMock(container, { llm, damf });
+}
+
+async function loadStatsLine() {
+    try {
+        const data = await api('/stats/risk-overview');
+        const trend = data.daily_trend || data.trend || [];
+        const container = document.getElementById('stats-line-chart');
+        if (container) renderStatsLine(container, trend);
+    } catch (e) {
+        // Mock 7天数据
+        const mock = [
+            {date:'03-07', high_risk:2, normal:5},
+            {date:'03-08', high_risk:1, normal:7},
+            {date:'03-09', high_risk:3, normal:4},
+            {date:'03-10', high_risk:0, normal:8},
+            {date:'03-11', high_risk:2, normal:6},
+            {date:'03-12', high_risk:4, normal:3},
+            {date:'03-13', high_risk:1, normal:9},
+        ];
+        const container = document.getElementById('stats-line-chart');
+        if (container) renderStatsLine(container, mock);
+    }
+}
+
+function renderStatsLine(container, trend) {
+    try {
+        const chart = echarts.init(container, null, { renderer: 'canvas' });
+        const dates = trend.map(d => d.date || d.day);
+        const highRiskData = trend.map(d => d.high_risk || d.high_risk_count || 0);
+        const normalData = trend.map(d => d.normal || d.normal_count || 0);
+        chart.setOption({
+            backgroundColor: 'transparent',
+            tooltip: {
+                trigger: 'axis',
+                backgroundColor: '#141b2d',
+                borderColor: 'rgba(212,168,67,0.3)',
+                textStyle: { color: '#e8dcc8', fontFamily: 'JetBrains Mono', fontSize: 11 },
+            },
+            legend: {
+                top: 0, textStyle: { color: '#9a8f7a', fontFamily: 'JetBrains Mono', fontSize: 10 },
+            },
+            xAxis: {
+                type: 'category', data: dates,
+                axisLabel: { color: '#9a8f7a', fontFamily: 'JetBrains Mono', fontSize: 10 },
+                axisLine: { lineStyle: { color: 'rgba(212,168,67,0.2)' } },
+            },
+            yAxis: {
+                type: 'value',
+                axisLabel: { color: '#9a8f7a', fontFamily: 'JetBrains Mono', fontSize: 10 },
+                splitLine: { lineStyle: { color: 'rgba(212,168,67,0.06)' } },
+            },
+            series: [
+                {
+                    name: 'Normal', type: 'line', data: normalData,
+                    smooth: true, color: '#10b981',
+                    lineStyle: { width: 2 },
+                    areaStyle: { color: 'rgba(16,185,129,0.08)' },
+                    symbol: 'circle', symbolSize: 5,
+                },
+                {
+                    name: 'High Risk', type: 'line', data: highRiskData,
+                    smooth: true, color: '#ef4444',
+                    lineStyle: { width: 2 },
+                    areaStyle: { color: 'rgba(239,68,68,0.08)' },
+                    symbol: 'circle', symbolSize: 5,
+                },
+            ],
+            grid: { left: '6%', right: '4%', top: '30px', bottom: '20px', containLabel: true },
+        });
+        window.addEventListener('resize', () => chart.resize());
+    } catch(e) { console.warn('Stats line error:', e); }
+}
+
+// ============================================================
+// 工具函数
+// ============================================================
+function esc(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ============================================================
+// 初始化
+// ============================================================
+(function init() {
+    // 初始加载 REPORTS 视图
+    loadReports();
+    loadIndustryPieChart();
+})();
+</script>
+</body>
+</html>
